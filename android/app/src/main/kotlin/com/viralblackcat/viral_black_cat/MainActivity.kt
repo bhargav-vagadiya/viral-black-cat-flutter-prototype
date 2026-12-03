@@ -12,25 +12,43 @@ import io.flutter.plugin.platform.PlatformViewFactory
 
 class MainActivity : FlutterActivity() {
     private var chromaViewFactory: ChromaVideoViewFactory? = null
+    private var trainingYardFactory: TrainingYardViewFactory? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         chromaViewFactory = ChromaVideoViewFactory(flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory(
-            "viral_black_cat/chroma_video",
-            chromaViewFactory!!
+            "viral_black_cat/chroma_video", chromaViewFactory!!
+        )
+        trainingYardFactory = TrainingYardViewFactory()
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "bonk_rush/training_yard", trainingYardFactory!!
         )
     }
 
     override fun onPause() {
         chromaViewFactory?.pauseAll()
+        trainingYardFactory?.pauseAll()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
         chromaViewFactory?.resumeAll()
+        trainingYardFactory?.resumeAll()
     }
+}
+
+private class TrainingYardViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+    private val activeViews = mutableSetOf<FilamentTrainingYardPlatformView>()
+
+    override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
+        return FilamentTrainingYardPlatformView(context) { activeViews.remove(it) }
+            .also { activeViews.add(it) }
+    }
+
+    fun pauseAll() = activeViews.toList().forEach { it.pauseForLifecycle() }
+    fun resumeAll() = activeViews.toList().forEach { it.resumeForLifecycle() }
 }
 
 private class ChromaVideoViewFactory(
@@ -66,9 +84,7 @@ private class ChromaVideoPlatformView(
 ) : PlatformView, MethodChannel.MethodCallHandler {
     private val surface = ChromaVideoSurface(context, video, loop)
 
-    init {
-        channel.setMethodCallHandler(this)
-    }
+    init { channel.setMethodCallHandler(this) }
 
     override fun getView(): View = surface
 
@@ -83,14 +99,8 @@ private class ChromaVideoPlatformView(
                     "durationMs" to state.durationMs
                 ))
             }
-            "pause" -> {
-                surface.pauseForGameplay()
-                result.success(null)
-            }
-            "resume" -> {
-                surface.resumeForGameplay()
-                result.success(null)
-            }
+            "pause" -> { surface.pauseForGameplay(); result.success(null) }
+            "resume" -> { surface.resumeForGameplay(); result.success(null) }
             else -> result.notImplemented()
         }
     }
