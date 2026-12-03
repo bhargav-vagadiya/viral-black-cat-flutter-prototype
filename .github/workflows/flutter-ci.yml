@@ -16,6 +16,16 @@ jobs:
         with:
           channel: stable
           cache: true
+      # The repository is intentionally source-first. Generate the standard
+      # Android host project using the runner's installed Flutter stable SDK.
+      - name: Generate Android platform
+        run: flutter create --platforms=android --org com.viralblackcat .
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viral-black-cat-flutter-prototype-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
