@@ -38,7 +38,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<ImpactWindow> _windows = [];
   int _level = 1, _seed = 0, _selectedId = -1, _nextTargetId = 0;
   int _seconds = 30, _score = 0, _combo = 0, _bestCombo = 0, _hits = 0, _misses = 0;
-  int _doublePair = 0, _elapsedMs = 0;\n  int _timeBonusSeconds = 0;\n  bool _lastVideoReady = false;\n  bool _lastVideoPlaying = false;
+  int _doublePair = 0, _elapsedMs = 0;
+  int _timeBonusSeconds = 0;
+  bool _lastVideoReady = false;
+  bool _lastVideoPlaying = false;
   bool _loading = true, _playing = false, _paused = false, _finished = false, _won = false, _showClapping = false;
   bool _slow = false, _aim = false;
   double _slowRemaining = 0, _aimRemaining = 0;
@@ -50,7 +53,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _video.addListener(_onVideoChanged);\n    _initialize();
+    _video.addListener(_onVideoChanged);
+    _initialize();
   }
 
   Future<void> _initialize() async {
@@ -83,7 +87,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
-    _video.removeListener(_onVideoChanged);\n    _video.dispose();
+    _video.removeListener(_onVideoChanged);
+    _video.dispose();
     super.dispose();
   }
 
@@ -107,13 +112,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _selectedId = _targets.where((t) => !t.isDecoy).firstOrNull?.id ?? -1;
   }
 
-  double _targetX(_Target target) {\n    final moving = _config!.challenge == ChallengeType.targetSwarm || _config!.challenge == ChallengeType.mosquitoRush || _config!.challenge == ChallengeType.doubleTrouble;\n    if (!moving || target.kind != 'normal') return target.x;\n    final speed = _config!.targetMoveSpeed * ( _config!.challenge == ChallengeType.mosquitoRush ? 1.65 : _config!.challenge == ChallengeType.doubleTrouble ? 1.25 : 1.0) * (_slow ? .5 : 1.0);\n    return target.x + math.sin(_elapsedMs / 1000 * speed + target.phase) * .045;\n  }\n\n  double _targetY(_Target target) {\n    final moving = _config!.challenge == ChallengeType.targetSwarm || _config!.challenge == ChallengeType.mosquitoRush || _config!.challenge == ChallengeType.doubleTrouble;\n    if (!moving || target.kind != 'normal') return target.y;\n    final speed = _config!.targetMoveSpeed * (_slow ? .5 : 1.0);\n    return target.y + math.cos(_elapsedMs / 1300 * speed + target.phase) * .025;\n  }\n\n  String _challengeName(ChallengeType type) => type.name.replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m[0]}').toUpperCase();
+  double _targetX(_Target target) {
+    final moving = _config!.challenge == ChallengeType.targetSwarm || _config!.challenge == ChallengeType.mosquitoRush || _config!.challenge == ChallengeType.doubleTrouble;
+    if (!moving || target.kind != 'normal') return target.x;
+    final speed = _config!.targetMoveSpeed * ( _config!.challenge == ChallengeType.mosquitoRush ? 1.65 : _config!.challenge == ChallengeType.doubleTrouble ? 1.25 : 1.0) * (_slow ? .5 : 1.0);
+    return target.x + math.sin(_elapsedMs / 1000 * speed + target.phase) * .045;
+  }\n
+  double _targetY(_Target target) {
+    final moving = _config!.challenge == ChallengeType.targetSwarm || _config!.challenge == ChallengeType.mosquitoRush || _config!.challenge == ChallengeType.doubleTrouble;
+    if (!moving || target.kind != 'normal') return target.y;
+    final speed = _config!.targetMoveSpeed * (_slow ? .5 : 1.0);
+    return target.y + math.cos(_elapsedMs / 1300 * speed + target.phase) * .025;
+  }\n
+  String _challengeName(ChallengeType type) => type.name.replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m[0]}').toUpperCase();
 
   void _start() {
     if (_windows.isEmpty || !_video.isReady || !_video.snapshot.playing) return;
     _ticker?.cancel();
     _stopwatch = Stopwatch()..start();
-    _elapsedMs = 0;\n    _timeBonusSeconds = 0;
+    _elapsedMs = 0;
+    _timeBonusSeconds = 0;
     _usedWindows.clear();
     _usedBoosters.clear();
     _slow = _aim = false;
