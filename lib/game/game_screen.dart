@@ -22,7 +22,6 @@ class _Target {
   final double x, y, phase;
   int hp;
   bool get isDecoy => kind == 'decoy';
-  bool get isBoss => kind == 'boss';
 }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
@@ -132,8 +131,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final speed = _config!.targetMoveSpeed * (_slow ? .5 : 1.0);
     return target.y + math.cos(_elapsedMs / 1300 * speed + target.phase) * .025;
   }\n
-  String _challengeName(ChallengeType type) => type.name.replaceAllMapped(RegExp(r'[A-Z]'), (m) => ' ${m[0]}').toUpperCase();
-
   void _start() {
     if (_windows.isEmpty || !_video.isReady || !_video.snapshot.playing) return;
     _ticker?.cancel();
