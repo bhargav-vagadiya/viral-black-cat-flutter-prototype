@@ -22,7 +22,7 @@ jobs:
       - name: Checkout original Unity video assets
         uses: actions/checkout@v4
         with:
-          repository: bhargava-vagadiya/viral-black-cat
+          repository: bhargav-vagadiya/viral-black-cat
           ref: game
           path: _unity_source
           sparse-checkout: |
