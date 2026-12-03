@@ -110,7 +110,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _targets.clear();
     for (var i = 0; i < c.normalTargetCount; i++) {
       final p = i < c.spawnPositions.length ? c.spawnPositions[i] : const SpawnPosition(0, 0);
-      _targets.add(_Target(id: _nextTargetId++, kind: 'normal', x: p.x, y: p.y, phase: i * 1.7));
+      _targets.add(_Target(id: _nextTargetId++, kind: 'normal', x: p.x, y: p.y, phase: c.challenge == ChallengeType.doubleTrouble ? (i == 0 ? 0 : math.pi) : i * 1.7));
     }
     if (c.hasBoss) _targets.add(_Target(id: _nextTargetId++, kind: 'boss', x: 0, y: 0.08, hp: 3));
     for (var i = 0; i < c.decoyCount; i++) {
@@ -385,6 +385,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         Expanded(
           child: LayoutBuilder(builder: (context, constraints) {
             final videoHeight = constraints.maxHeight;
+            final videoWidth = videoHeight * 9 / 16;
+            final videoLeft = (constraints.maxWidth - videoWidth) / 2;
             return Stack(children: [
               Positioned.fill(child: Center(child: SizedBox(
                 height: videoHeight, width: videoHeight * 9 / 16,
@@ -392,15 +394,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               ))),
               for (final target in _targets)
                 Positioned(
-                  left: (constraints.maxWidth * (.5 + _targetX(target) * .43)).clamp(0, constraints.maxWidth - 88),
+                  left: videoLeft + (videoWidth * (.5 + _targetX(target) * .43)).clamp(0, videoWidth - 88),
                   top: (videoHeight * (.5 - _targetY(target) * .43)).clamp(0, videoHeight - 88),
                   child: GestureDetector(
                     onTap: !_playing || _paused || _finished ? null : () => setState(() => _selectedId = target.id),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 100),
-                      width: target.isBoss ? 84 : 68, height: target.isBoss ? 84 : 68,
+                      width: target.isBoss ? 84 : c.challenge == ChallengeType.mosquitoRush ? 48 : 68, height: target.isBoss ? 84 : c.challenge == ChallengeType.mosquitoRush ? 48 : 68,
                       decoration: BoxDecoration(
-                        color: target.isDecoy ? const Color(0xFFE84A3C) : target.isBoss ? const Color(0xFF8748D8) : yellow,
+                        color: target.isDecoy ? const Color(0xFFE84A3C) : target.isBoss ? const Color(0xFF8748D8) : (_aim && _selectedId == target.id ? const Color(0xFF20E8FF) : yellow),
                         shape: BoxShape.circle,
                         border: Border.all(color: _selectedId == target.id ? Colors.white : Colors.black54, width: _selectedId == target.id ? 4 : 2),
                         boxShadow: [BoxShadow(color: yellow.withValues(alpha: _selectedId == target.id ? .55 : .15), blurRadius: 16)],
