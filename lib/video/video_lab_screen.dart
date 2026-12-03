@@ -188,8 +188,8 @@ class _CheckerboardPainter extends CustomPainter {
     const cell = 24.0;
     final light = Paint()..color = const Color(0xFF777780);
     final dark = Paint()..color = const Color(0xFF34343C);
-    for (var y = 0; y < size.height; y += cell) {
-      for (var x = 0; x < size.width; x += cell) {
+    for (double y = 0; y < size.height; y += cell) {
+      for (double x = 0; x < size.width; x += cell) {
         final isLight = ((x ~/ cell) + (y ~/ cell)).isEven;
         canvas.drawRect(
           Rect.fromLTWH(x, y, cell, cell),

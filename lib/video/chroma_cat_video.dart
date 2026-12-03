@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Plays one of the bundled clips through the native Android chroma-key
 /// renderer. The native view owns decoding, looping, and GL resource cleanup.
