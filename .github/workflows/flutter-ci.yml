@@ -1,9 +1,6 @@
-name: Viral Black Cat Flutter Game APK
+name: BONK RUSH Android CI
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -39,7 +36,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Run widget tests
+      - name: Run tests
         run: flutter test
 
       - name: Clean Flutter build outputs
@@ -54,7 +51,7 @@ jobs:
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: viral-black-cat-flutter-game-debug-apk
+          name: bonk-rush-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
