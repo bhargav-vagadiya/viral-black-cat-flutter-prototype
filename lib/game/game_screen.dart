@@ -36,7 +36,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<ImpactWindow> _windows = [];
   int _level = 1, _seed = 0, _selectedId = -1, _nextTargetId = 0;
   int _seconds = 30, _score = 0, _combo = 0, _bestCombo = 0, _hits = 0, _misses = 0;
-  int _doublePair = 0;
+  int _doublePair = 0, _elapsedMs = 0;
   int _timeBonusSeconds = 0;
   bool _lastVideoReady = false;
   bool _lastVideoPlaying = false;
@@ -176,6 +176,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       return;
     }
     final elapsed = _stopwatch?.elapsedMilliseconds ?? 0;
+    _elapsedMs = elapsed;
     final remaining = (_config!.durationSeconds + _timeBonusSeconds - elapsed / 1000).ceil();
     if (remaining <= 0) {
       _seconds = 0;
