@@ -23,6 +23,12 @@ android {
         versionName = flutter.versionName
     }
 
+    androidResources {
+        // MediaPlayer.setDataSource(AssetFileDescriptor) requires the MP4 assets
+        // to remain uncompressed inside the APK.
+        noCompress += "mp4"
+    }
+
     sourceSets {
         getByName("main") {
             // Keep source assets in the repository root; package them directly without
