@@ -21,10 +21,15 @@ internal class FilamentTrainingYardPlatformView(
     private val modelViewer = ModelViewer(surfaceView)
     private var disposed = false
     private var lifecyclePaused = false
+    private var modelFitted = false
 
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             if (disposed || lifecyclePaused) return
+            if (!modelFitted && modelViewer.asset != null) {
+                modelViewer.transformToUnitCube()
+                modelFitted = true
+            }
             modelViewer.render(frameTimeNanos)
             Choreographer.getInstance().postFrameCallback(this)
         }
@@ -39,6 +44,10 @@ internal class FilamentTrainingYardPlatformView(
                 rewind()
             }
         modelViewer.loadModelGlb(modelBuffer)
+        surfaceView.setOnTouchListener { _, event ->
+            modelViewer.onTouchEvent(event)
+            true
+        }
 
         // Conservative mobile defaults; profiling will determine final quality tiers.
         modelViewer.view.renderQuality = modelViewer.view.renderQuality.apply {
