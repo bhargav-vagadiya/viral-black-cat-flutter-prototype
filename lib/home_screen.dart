@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'game/calibration_screen.dart';
 import 'game/level_selection_screen.dart';
+import 'game/booster_shop_screen.dart';
 import 'video/chroma_cat_video.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -37,6 +38,10 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalibrationScreen())),
             icon: const Icon(Icons.tune), label: const Text('TIMING CALIBRATION'),
             style: OutlinedButton.styleFrom(foregroundColor: yellow, side: const BorderSide(color: yellow)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BoosterShopScreen())),
+            child: const Text('BOOSTER INVENTORY'),
           ),
           const Spacer(),
           const Text('Original cat video • electric yellow edition', textAlign: TextAlign.center,
