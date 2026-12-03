@@ -46,6 +46,11 @@ jobs:
           cache: true
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.viralblackcat .
+      - name: Package original videos for native Android renderer
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp assets/videos/bonking_cat.mp4 android/app/src/main/assets/bonking_cat.mp4
+          cp assets/videos/clapping_cat.mp4 android/app/src/main/assets/clapping_cat.mp4
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
