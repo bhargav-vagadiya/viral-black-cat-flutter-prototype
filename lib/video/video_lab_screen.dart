@@ -13,7 +13,6 @@ class VideoLabScreen extends StatefulWidget {
 class _VideoLabScreenState extends State<VideoLabScreen> {
   VideoPlayerController? _controller;
   bool _showGameOverlay = true;
-  bool _showOriginal = true;
   String _asset = 'assets/videos/bonking_cat.mp4';
   String? _assetError;
   int _loadToken = 0;
@@ -131,12 +130,6 @@ class _VideoLabScreenState extends State<VideoLabScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SwitchListTile(
-            title: const Text('Chroma-key experiment enabled'),
-            subtitle: const Text('Reserved for a verified video-texture renderer bridge; not active yet.'),
-            value: !_showOriginal,
-            onChanged: (value) => setState(() => _showOriginal = !value),
-          ),
           const Text(
             'Current stage: validate raw video playback first. The chroma-key switch is deliberately marked as a placeholder until the renderer can sample the decoded video pixels.',
             style: TextStyle(color: Colors.amber),
