@@ -65,9 +65,8 @@ internal class FilamentTrainingYardPlatformView(
         if (disposed) return
         disposed = true
         Choreographer.getInstance().removeFrameCallback(frameCallback)
-        // ModelViewer also registers a detach listener and destroys its engine when the
-        // SurfaceView leaves the hierarchy. The explicit call makes teardown deterministic.
-        modelViewer.destroy()
+        // ModelViewer owns its Filament engine and releases it from its SurfaceView
+        // detach listener. Do not destroy it here as well (that would double-release it).
         onDisposed(this)
     }
 }
