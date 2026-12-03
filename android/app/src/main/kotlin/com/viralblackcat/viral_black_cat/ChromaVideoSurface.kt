@@ -163,6 +163,45 @@ internal class ChromaVideoSurface(
         }
     }
 
+    data class PlaybackSnapshot(
+        val prepared: Boolean,
+        val playing: Boolean,
+        val positionMs: Int,
+        val durationMs: Int
+    )
+
+    @Synchronized
+    fun playbackSnapshot(): PlaybackSnapshot {
+        val player = mediaPlayer
+        if (!prepared || player == null || released) {
+            return PlaybackSnapshot(false, false, 0, 0)
+        }
+        return try {
+            PlaybackSnapshot(true, player.isPlaying,
+                player.currentPosition.coerceAtLeast(0),
+                player.duration.coerceAtLeast(0))
+        } catch (_: IllegalStateException) {
+            PlaybackSnapshot(false, false, 0, 0)
+        }
+    }
+
+    @Synchronized
+    fun pauseForGameplay() {
+        wantsPlayback = false
+        try {
+            if (prepared && mediaPlayer?.isPlaying == true) mediaPlayer?.pause()
+        } catch (_: IllegalStateException) { }
+    }
+
+    @Synchronized
+    fun resumeForGameplay() {
+        if (released) return
+        wantsPlayback = true
+        try {
+            if (prepared && mediaPlayer?.isPlaying == false) mediaPlayer?.start()
+        } catch (_: IllegalStateException) { }
+    }
+
     fun pauseForLifecycle() {
         wantsPlayback = false
         try {
