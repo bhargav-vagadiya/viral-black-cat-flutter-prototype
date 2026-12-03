@@ -25,13 +25,15 @@ jobs:
       - name: Add pinned Filament Android dependencies
         run: python3 tooling/patch_filament_gradle.py
 
-      - name: Package original videos for Android MediaPlayer
+      - name: Package original videos and Training Yard model for Android
         run: |
           test -s assets/videos/bonking_cat.mp4
           test -s assets/videos/clapping_cat.mp4
           mkdir -p android/app/src/main/assets
           cp assets/videos/bonking_cat.mp4 android/app/src/main/assets/bonking_cat.mp4
           cp assets/videos/clapping_cat.mp4 android/app/src/main/assets/clapping_cat.mp4
+          test -s assets/models/training_yard.glb
+          cp assets/models/training_yard.glb android/app/src/main/assets/training_yard.glb
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
