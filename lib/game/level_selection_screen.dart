@@ -3,7 +3,6 @@ import 'game_screen.dart';
 import 'logic/game_storage.dart';
 import 'logic/level_generator.dart';
 import 'calibration_screen.dart';
-import 'models/challenge_type.dart';
 
 class LevelSelectionScreen extends StatefulWidget {
   const LevelSelectionScreen({super.key});
@@ -18,7 +17,7 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
   Future<void> _load() async {
     final values = await Future.wait([GameStorage.unlockedLevel(), GameStorage.campaignSeed()]);
     if (!mounted) return;
-    setState(() { unlocked = values[0] as int; seed = values[1] as int; loading = false; });
+    setState(() { unlocked = values[0]; seed = values[1]; loading = false; });
   }
   @override
   Widget build(BuildContext context) => Scaffold(
