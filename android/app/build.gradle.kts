@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.viralblackcat.viral_black_cat"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
