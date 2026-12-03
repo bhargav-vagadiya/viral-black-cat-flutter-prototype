@@ -8,6 +8,7 @@ import 'models/impact_window.dart';
 import 'models/level_config.dart';
 import '../video/chroma_cat_video.dart';
 import 'calibration_screen.dart';
+import 'booster_shop_screen.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -373,6 +374,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           child: Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back)),
             const Expanded(child: Text('VIRAL BLACK CAT', style: TextStyle(color: yellow, fontWeight: FontWeight.w900, letterSpacing: 1.2))),
+            IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BoosterShopScreen())), icon: const Icon(Icons.shopping_bag_outlined)),
             Text('LEVEL $_level', style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),
         ),
