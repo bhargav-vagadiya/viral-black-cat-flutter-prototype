@@ -9,14 +9,14 @@ class VideoLabScreen extends StatefulWidget {
   State<VideoLabScreen> createState() => _VideoLabScreenState();
 }
 
-class _VideoLabScreenState extends State<VideoLabScreen> {
+class _VideoLabScreenState extends State<VideoLabScreen> {\n  final ChromaCatVideoController _videoController = ChromaCatVideoController();
   static const _bonking = 'bonking_cat.mp4';
   static const _clapping = 'clapping_cat.mp4';
 
   String _selectedVideo = _bonking;
   String _background = 'checkerboard';
 
-  bool get _isBonking => _selectedVideo == _bonking;
+  bool get _isBonking => _selectedVideo == _bonking;\n\n  @override\n  void dispose() {\n    _videoController.dispose();\n    super.dispose();\n  }
 
   @override
   Widget build(BuildContext context) {
