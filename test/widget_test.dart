@@ -1,3 +1,4 @@
+import 'dart:ui' show Size;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:viral_black_cat_flutter_prototype/app.dart';
