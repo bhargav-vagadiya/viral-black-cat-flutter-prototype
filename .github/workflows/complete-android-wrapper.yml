@@ -35,53 +35,18 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
-      - name: Set up Gradle
+      - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.5.0"
 
-      - name: Generate official Gradle wrapper files
-        working-directory: android
+      - name: Verify committed Gradle wrapper
         run: |
-          printf 'flutter.sdk=%s\n' "$FLUTTER_ROOT" > local.properties
-          gradle wrapper --gradle-version 9.5.0 --distribution-type all
-          chmod +x gradlew
-          test -s gradlew
-          test -s gradlew.bat
-          test -s gradle/wrapper/gradle-wrapper.jar
-          test -s gradle/wrapper/gradle-wrapper.properties
-
-      - name: Commit wrapper files to repository safely
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          BRANCH="${GITHUB_REF_NAME}"
-          for attempt in 1 2 3; do
-            echo "Publishing Gradle wrapper (attempt ${attempt}/3)"
-            git fetch origin "${BRANCH}"
-            # The run may have started from an older event SHA. Move the local
-            # branch/index to the latest remote tip while preserving generated
-            # wrapper files in the working tree.
-            git reset --mixed "origin/${BRANCH}"
-
-            git add -f android/gradlew android/gradlew.bat android/gradle/wrapper/gradle-wrapper.jar
-            if git diff --cached --quiet; then
-              echo "Gradle wrapper files are already committed."
-              exit 0
-            fi
-
-            git commit -m "chore(android): commit Gradle wrapper"
-            if git push origin "HEAD:refs/heads/${BRANCH}"; then
-              echo "Gradle wrapper files pushed successfully."
-              exit 0
-            fi
-            echo "Branch advanced during push; refreshing and retrying."
-          done
-
-          echo "Could not publish wrapper files after 3 attempts."
-          exit 1
+          test -x android/gradlew
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          test -s android/gradle/wrapper/gradle-wrapper.properties
+          git ls-files --error-unmatch android/gradlew
+          git ls-files --error-unmatch android/gradlew.bat
+          git ls-files --error-unmatch android/gradle/wrapper/gradle-wrapper.jar
+          echo "Committed Gradle wrapper is present and executable."
 
       - name: Verify Gradle can resolve the Android app
         working-directory: android
