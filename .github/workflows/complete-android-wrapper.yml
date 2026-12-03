@@ -35,6 +35,12 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Configure local Android SDK properties
+        run: |
+          SDK_PATH="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "${SDK_PATH}"
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$SDK_PATH" > android/local.properties
+
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
