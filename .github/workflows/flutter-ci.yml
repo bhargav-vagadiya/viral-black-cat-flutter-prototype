@@ -1,0 +1,60 @@
+name: Viral Black Cat Flutter Game APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout prototype
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android host project
+        run: flutter create --platforms=android --org com.viralblackcat --project-name viral_black_cat .
+
+      - name: Package original videos for Android MediaPlayer
+        run: |
+          test -s assets/videos/bonking_cat.mp4
+          test -s assets/videos/clapping_cat.mp4
+          mkdir -p android/app/src/main/assets
+          cp assets/videos/bonking_cat.mp4 android/app/src/main/assets/bonking_cat.mp4
+          cp assets/videos/clapping_cat.mp4 android/app/src/main/assets/clapping_cat.mp4
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run widget tests
+        run: flutter test
+
+      - name: Clean Flutter build outputs
+        run: flutter clean
+
+      - name: Restore dependencies after clean
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: viral-black-cat-flutter-game-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
