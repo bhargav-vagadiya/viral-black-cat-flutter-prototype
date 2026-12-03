@@ -243,6 +243,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final window = _windows[index];
     final perfect = cycleTime >= window.perfectStartSeconds && cycleTime <= window.perfectEndSeconds;
     if (target.isDecoy) {
+      _targets.removeAt(targetIndex);
+      _spawnReplacement('decoy');
+      _selectedId = _targets.where((t) => !t.isDecoy).firstOrNull?.id ?? -1;
       setState(() { _score = math.max(0, _score - 75); _misses++; _combo = 0; _doublePair = 0; _feedback = 'FAKE TARGET! -75'; });
       return;
     }
@@ -343,6 +346,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _won = won;
     _message = message;
     _feedback = title;
+    if (!won && _activeWindowKey.isNotEmpty && !_usedWindows.contains(_activeWindowKey)) _misses++;
     if (won) await GameStorage.completeLevel(_level);
     if (mounted) setState(() => _showClapping = won);
   }
