@@ -119,16 +119,15 @@ class ChromaVideoSurface(
     }
 
     fun release() {
-        queueEvent {
-            try { mediaPlayer?.stop() } catch (_: Exception) {}
-            mediaPlayer?.release()
-            mediaPlayer = null
-            videoSurface?.release()
-            videoSurface = null
-            surfaceTexture?.setOnFrameAvailableListener(null)
-            surfaceTexture?.release()
-            surfaceTexture = null
-        }
+        try { mediaPlayer?.setSurface(null) } catch (_: Exception) {}
+        try { mediaPlayer?.stop() } catch (_: Exception) {}
+        mediaPlayer?.release()
+        mediaPlayer = null
+        videoSurface?.release()
+        videoSurface = null
+        surfaceTexture?.setOnFrameAvailableListener(null)
+        surfaceTexture?.release()
+        surfaceTexture = null
         onPause()
     }
 
