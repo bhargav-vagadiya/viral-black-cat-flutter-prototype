@@ -1,5 +1,5 @@
 name: viral_black_cat_flutter_prototype
-description: Flutter and Flame prototype for testing real-time chroma-key video rendering.
+description: Flutter Android prototype for original cat video playback and chroma-key validation.
 publish_to: "none"
 version: 0.1.0+1
 
@@ -9,8 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flame: ^1.21.0
-  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:
@@ -19,7 +17,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/videos/
-  shaders:
-    - assets/shaders/chroma_key.frag

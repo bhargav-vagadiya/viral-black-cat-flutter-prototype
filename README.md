@@ -1,35 +1,43 @@
-# Viral Black Cat — Flutter Android Prototype
+# Viral Black Cat — Flutter Video Prototype
 
-A Flutter/Android implementation of the Viral Black Cat timing game.
+This milestone deliberately focuses on validating the two original cat videos in Flutter before implementing the game.
 
-## Current implementation
+## What the prototype does
 
-- Bright electric-yellow game UI with a timing target, score, combo, countdown, and retry flow.
-- Five-hit objective, three-miss failure condition, and increasing level objective.
-- Four local gameplay boosters: Slow Motion, Mega Bonk, Auto Aim, and Extra Time. Each can be used once per level.
-- Native Android video playback using MediaPlayer + SurfaceTexture + OpenGL ES.
-- The OpenGL fragment shader keys green pixels and composites the original cat clip with transparency.
-- Bonking clip loops during play and on failure; clapping clip plays once on victory.
-- Video audio is muted.
-- No advertising SDK or ad behavior is included.
+- Opens directly into the Video Lab.
+- Plays the original bonking MP4 continuously.
+- Plays the original clapping MP4 once.
+- Uses an Android OpenGL ES external-texture shader to remove the green screen in real time.
+- Provides checkerboard, dark, and electric-yellow preview backgrounds to make transparency and edge quality easier to inspect.
+- Mutes the source clips and preserves their original playback speed and aspect ratio.
+- Pauses playback when the Android activity is backgrounded and resumes when it returns.
+- Releases the native player and rendering resources when the platform view is disposed.
 
 ## Original video assets
 
-The manually triggered GitHub Actions workflow retrieves the two original MP4 files from the Unity source repository and stages them in both Flutter assets and Android app assets. You do not need Codespaces or manual file transfer.
+Both original MP4 files are committed in `assets/videos/`:
 
-## Build
+- `bonking_cat.mp4`
+- `clapping_cat.mp4`
 
-Open **Actions → Flutter APK Build → Run workflow** only when you want to build. The workflow is intentionally manual-only; normal commits do not start GitHub Actions.
+They are copied into Android app assets during the CI build so Android's `MediaPlayer` can decode them directly. No video re-encoding is performed.
 
-The workflow:
-1. Checks out the original Unity video files.
-2. Generates the Android host project.
-3. Copies the MP4s into Android assets for native MediaPlayer.
-4. Runs Flutter dependency resolution, static analysis, widget tests, and a debug APK build.
-5. Uploads the APK as a workflow artifact.
+## Build and test
 
-## Important validation notes
+A push to `main` or a manual run of **Actions → Flutter Video Prototype APK** performs:
 
-The source code now contains a real Android OpenGL chroma-key renderer, not a Flutter overlay shader pretending to key video. However, final image quality, device GPU compatibility, transparency composition, memory use, and timing must still be validated on a physical Android device. The impact frame of the cat clip has not yet been calibrated, so the current gameplay timing target is a standalone prototype mechanic rather than a frame-synchronized bonk.
+1. Flutter dependency resolution.
+2. Android host project generation.
+3. Packaging of the two original videos for native playback.
+4. Flutter static analysis and widget tests.
+5. Debug APK build and artifact upload.
 
-The game is an early playable prototype, not a store-ready release. The procedural challenge set, persistent progression, audio design, accessibility, device testing, and ad integration remain future work. Ads are deliberately excluded until requested.
+Download the APK from the successful workflow run's **Artifacts** section.
+
+## Important platform and validation notes
+
+- The native chroma-key renderer is Android-only. Other platforms display an explanatory placeholder.
+- A successful CI build verifies compilation and widget tests, not the final GPU composition or visual quality.
+- The transparent platform-view composition, green spill, fur edges, sustained playback, and lifecycle behavior still require testing on a physical Android device.
+- Do not begin full game implementation until those visual and performance checks pass.
+- No ads or game mechanics are included in this video-validation milestone.

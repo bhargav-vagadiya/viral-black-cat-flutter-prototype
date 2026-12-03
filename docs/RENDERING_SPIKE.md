@@ -1,33 +1,27 @@
-# Rendering Spike: Video Texture → Chroma-Key Shader
+# Rendering Spike: Native Android Chroma-Key Playback
 
-## Verified design constraint
+## Current implementation
 
-The standard `video_player` widget presents decoded video through a platform texture. The widget does not expose the decoded frame as a normal Flutter `ui.Image` sampler for a custom `FragmentProgram`. Placing a shader widget above or below the video does not key the video pixels. Flame does not change this limitation.
+The Android Video Lab uses a native `MediaPlayer` that decodes each bundled MP4 into a `SurfaceTexture`. An OpenGL ES 2.0 renderer samples the external OES texture, calculates green dominance, suppresses green spill, and outputs premultiplied alpha to a translucent `GLSurfaceView` hosted as a Flutter Android platform view.
 
-The current repository contains the initial shader source and raw-video comparison screen, but the shader is not connected to the video texture. This is intentional and is labelled in the UI.
+The Flutter fragment shader in `assets/shaders` was removed from the active path because `video_player` does not expose its decoded platform texture as a regular Flutter shader sampler.
 
-## Recommended next experiment: Android OpenGL ES bridge
+## Constraints
 
-1. Decode with Android MediaCodec to a Surface backed by SurfaceTexture.
-2. Update the external OES texture per frame.
-3. Render a full-screen quad with an OpenGL ES chroma-key fragment shader.
-4. Expose output through Flutter's TextureRegistry.
-5. Control play/pause/seek/loop through a MethodChannel.
-6. Dispose the codec, Surface, SurfaceTexture, EGL state, and Flutter texture on controller shutdown.
+- Native rendering currently targets Android only.
+- The original MP4 files are decoded directly and are not re-encoded.
+- The current green key thresholds are initial tuning values, not a claim of final edge quality.
+- Platform-view transparency and SurfaceView composition vary across Android devices and must be checked on the actual target hardware.
 
-## Alternative: alpha-video test
+## Validation protocol
 
-Pre-process a 2–3 second sample into an alpha-capable format. Confirm Android decoding, alpha preservation, file size, and edge quality before converting either full source clip.
-
-## Test protocol
-
-- Establish raw playback baseline at original 720×1280 / 30 fps.
-- Verify loop, pause/resume, clip switching, and app lifecycle.
-- Confirm actual decoded video frames are sampled by the key shader and transparency appears over a checkerboard.
-- Tune similarity, edge softness, and despill against both real clips.
-- Run five minutes per clip on the target Android device.
-- Record phone model, Android version, renderer, observed jank, memory, temperature, and errors.
+1. Confirm both original clips decode and display at their intended portrait aspect ratio.
+2. Confirm the bonking clip loops and the clapping clip plays once.
+3. Inspect checkerboard, dark, and yellow backgrounds for transparent green pixels.
+4. Inspect fur edges and black-cat details for green spill or accidental transparency.
+5. Switch clips repeatedly and background/foreground the app.
+6. Run each clip for five minutes and record jank, memory, temperature, and device details.
 
 ## Exit gate
 
-Do not migrate the full game until keyed playback works on the actual target phone, edges are acceptable, five-minute playback is stable, and the Flame overlay remains responsive.
+Do not proceed with full game integration until the APK builds, both videos behave correctly, keyed transparency is visually acceptable, and playback remains stable on a physical Android device.

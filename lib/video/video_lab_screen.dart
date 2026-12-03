@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 
-import '../game/flame_demo.dart';
+import 'chroma_cat_video.dart';
 
 class VideoLabScreen extends StatefulWidget {
   const VideoLabScreen({super.key});
@@ -11,131 +10,235 @@ class VideoLabScreen extends StatefulWidget {
 }
 
 class _VideoLabScreenState extends State<VideoLabScreen> {
-  VideoPlayerController? _controller;
-  bool _showGameOverlay = true;
-  String _asset = 'assets/videos/bonking_cat.mp4';
-  String? _assetError;
-  int _loadToken = 0;
+  static const _bonking = 'bonking_cat.mp4';
+  static const _clapping = 'clapping_cat.mp4';
 
-  Future<void> _loadClip() async {
-    final token = ++_loadToken;
-    final old = _controller;
-    _controller = null;
-    await old?.dispose();
-    final controller = VideoPlayerController.asset(_asset);
-    try {
-      await controller.initialize();
-      await controller.setLooping(_asset.contains('bonking'));
-      await controller.play();
-      if (!mounted || token != _loadToken) {
-        await controller.dispose();
-        return;
+  String _selectedVideo = _bonking;
+  String _background = 'checkerboard';
+
+  bool get _isBonking => _selectedVideo == _bonking;
+
+  @override
+  Widget build(BuildContext context) {
+    final playbackLabel = _isBonking
+        ? 'BONKING CAT • CONTINUOUS LOOP'
+        : 'CLAPPING CAT • PLAYS ONCE';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'BLACK CAT VIDEO LAB',
+          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1),
+        ),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          children: [
+            const Text(
+              'VIDEO PROTOTYPE',
+              style: TextStyle(
+                color: Color(0xFFFFE500),
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Validate the original cat videos before building the game.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white70,
+                  ),
+            ),
+            const SizedBox(height: 18),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment<String>(
+                  value: _bonking,
+                  icon: Icon(Icons.loop),
+                  label: Text('BONKING CAT'),
+                ),
+                ButtonSegment<String>(
+                  value: _clapping,
+                  icon: Icon(Icons.celebration),
+                  label: Text('CLAPPING CAT'),
+                ),
+              ],
+              selected: {_selectedVideo},
+              onSelectionChanged: (selection) {
+                setState(() => _selectedVideo = selection.first);
+              },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    playbackLabel,
+                    style: const TextStyle(
+                      color: Color(0xFFFFE500),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.circle, color: Colors.greenAccent, size: 9),
+                const SizedBox(width: 5),
+                const Text(
+                  'AUTO PLAY',
+                  style: TextStyle(fontSize: 10, color: Colors.white70),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            AspectRatio(
+              aspectRatio: 9 / 16,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _PreviewBackground(mode: _background),
+                    ChromaCatVideo(
+                      key: ValueKey(_selectedVideo),
+                      video: _selectedVideo,
+                      loop: _isBonking,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'PREVIEW BACKGROUND',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white70,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  label: const Text('Checkerboard'),
+                  selected: _background == 'checkerboard',
+                  onSelected: (_) =>
+                      setState(() => _background = 'checkerboard'),
+                ),
+                ChoiceChip(
+                  label: const Text('Dark'),
+                  selected: _background == 'dark',
+                  onSelected: (_) => setState(() => _background = 'dark'),
+                ),
+                ChoiceChip(
+                  label: const Text('Yellow'),
+                  selected: _background == 'yellow',
+                  onSelected: (_) => setState(() => _background = 'yellow'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const _InfoRow(
+              icon: Icons.video_library_outlined,
+              title: 'Original MP4 files',
+              detail: '720 × 1280 • 30 FPS • no re-encoding',
+            ),
+            const _InfoRow(
+              icon: Icons.auto_awesome,
+              title: 'Native chroma key',
+              detail: 'Android OpenGL ES renderer with green spill reduction',
+            ),
+            const _InfoRow(
+              icon: Icons.memory,
+              title: 'Playback lifecycle',
+              detail: 'Renderer and player are released when the view closes',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewBackground extends StatelessWidget {
+  const _PreviewBackground({required this.mode});
+
+  final String mode;
+
+  @override
+  Widget build(BuildContext context) {
+    if (mode == 'dark') {
+      return const ColoredBox(color: Color(0xFF17171D));
+    }
+    if (mode == 'yellow') {
+      return const ColoredBox(color: Color(0xFFFFE500));
+    }
+    return CustomPaint(painter: _CheckerboardPainter());
+  }
+}
+
+class _CheckerboardPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 24.0;
+    final light = Paint()..color = const Color(0xFF777780);
+    final dark = Paint()..color = const Color(0xFF34343C);
+    for (var y = 0; y < size.height; y += cell) {
+      for (var x = 0; x < size.width; x += cell) {
+        final isLight = ((x ~/ cell) + (y ~/ cell)).isEven;
+        canvas.drawRect(
+          Rect.fromLTWH(x, y, cell, cell),
+          isLight ? light : dark,
+        );
       }
-      setState(() {
-        _controller = controller;
-        _assetError = null;
-      });
-    } catch (error) {
-      await controller.dispose();
-      if (!mounted || token != _loadToken) return;
-      setState(() => _assetError = 'Missing video asset: $_asset\n$error');
     }
   }
 
   @override
-  void initState() {
-    super.initState();
-    _loadClip();
-  }
+  bool shouldRepaint(covariant _CheckerboardPainter oldDelegate) => false;
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
 
   @override
-  void dispose() {
-    _loadToken++;
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = _controller;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('VIRAL BLACK CAT LAB'),
-        actions: [
-          IconButton(
-            tooltip: 'Toggle Flame test overlay',
-            onPressed: () => setState(() => _showGameOverlay = !_showGameOverlay),
-            icon: const Icon(Icons.videogame_asset),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'assets/videos/bonking_cat.mp4', label: Text('Bonking')),
-              ButtonSegment(value: 'assets/videos/clapping_cat.mp4', label: Text('Clapping')),
-            ],
-            selected: {_asset},
-            onSelectionChanged: (value) {
-              setState(() => _asset = value.first);
-              _loadClip();
-            },
-          ),
-          const SizedBox(height: 12),
-          AspectRatio(
-            aspectRatio: 9 / 16,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: Stack(
-                fit: StackFit.expand,
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: const Color(0xFFFFE500), size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ColoredBox(color: Color(0xFF34343D)),
-                  if (controller != null && controller.value.isInitialized)
-                    FittedBox(
-                      fit: BoxFit.contain,
-                      child: SizedBox(
-                        width: controller.value.size.width,
-                        height: controller.value.size.height,
-                        child: VideoPlayer(controller),
-                      ),
-                    )
-                  else
-                    Center(child: Text(_assetError ?? 'Loading original video…', textAlign: TextAlign.center)),
-                  if (_showGameOverlay) const IgnorePointer(child: FlameDemo()),
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 12,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          onPressed: controller == null ? null : () {
-                            setState(() {
-                              controller.value.isPlaying ? controller.pause() : controller.play();
-                            });
-                          },
-                          icon: Icon(controller?.value.isPlaying == true ? Icons.pause : Icons.play_arrow),
-                        ),
-                        if (controller != null)
-                          Expanded(child: VideoProgressIndicator(controller, allowScrubbing: true))
-                        else
-                          const Expanded(child: LinearProgressIndicator()),
-                      ],
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                    detail,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Current stage: validate raw video playback first. The chroma-key switch is deliberately marked as a placeholder until the renderer can sample the decoded video pixels.',
-            style: TextStyle(color: Colors.amber),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
 }

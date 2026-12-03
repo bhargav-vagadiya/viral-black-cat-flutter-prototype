@@ -1,62 +1,54 @@
-name: Flutter APK Build
+name: Flutter Video Prototype APK
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  analyze-and-test:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # Transfer original binary MP4 assets directly between GitHub runners.
-      - name: Checkout original Unity video assets
+      - name: Checkout prototype
         uses: actions/checkout@v4
-        with:
-          repository: bhargav-vagadiya/viral-black-cat
-          ref: game
-          path: _unity_source
-          sparse-checkout: |
-            Assets/bonking_cat.mp4
-            Assets/clapping_cat.mp4
-          sparse-checkout-cone-mode: false
 
-      - name: Add original videos to prototype
-        run: |
-          mkdir -p assets/videos
-          cp _unity_source/Assets/bonking_cat.mp4 assets/videos/bonking_cat.mp4
-          cp _unity_source/Assets/clapping_cat.mp4 assets/videos/clapping_cat.mp4
-          rm -rf _unity_source
-          if ! git diff --quiet -- assets/videos; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets/videos/bonking_cat.mp4 assets/videos/clapping_cat.mp4
-            git commit -m "Add original cat video assets [skip ci]"
-            git push
-          fi
-
-      - uses: subosito/flutter-action@v2
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Android platform
-        run: flutter create --platforms=android --org com.viralblackcat .
-      - name: Package original videos for native Android renderer
+
+      - name: Generate Android host project
+        run: flutter create --platforms=android --org com.viralblackcat --project-name viral_black_cat .
+
+      - name: Package original videos for Android MediaPlayer
         run: |
+          test -s assets/videos/bonking_cat.mp4
+          test -s assets/videos/clapping_cat.mp4
           mkdir -p android/app/src/main/assets
           cp assets/videos/bonking_cat.mp4 android/app/src/main/assets/bonking_cat.mp4
           cp assets/videos/clapping_cat.mp4 android/app/src/main/assets/clapping_cat.mp4
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter test
-      - run: flutter build apk --debug
-      - uses: actions/upload-artifact@v4
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run widget tests
+        run: flutter test
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
         with:
-          name: viral-black-cat-flutter-prototype-debug-apk
+          name: viral-black-cat-video-prototype-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+          retention-days: 14

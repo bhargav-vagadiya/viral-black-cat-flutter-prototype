@@ -1,5 +1,8 @@
-# Video assets
+# Original video assets
 
-Copy the original source clips here as `bonking_cat.mp4` and `clapping_cat.mp4`.
+The two original MP4 files are stored in this directory:
 
-The binary video assets have not yet been transferred. They are available in the Unity repository at `Assets/bonking_cat.mp4` and `Assets/clapping_cat.mp4`.
+- `bonking_cat.mp4` — configured to loop continuously.
+- `clapping_cat.mp4` — configured to play once.
+
+The Android build workflow copies these files into the native app assets directory for MediaPlayer. The videos are not re-encoded.

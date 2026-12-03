@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'game/game_screen.dart';
+
+import 'video/video_lab_screen.dart';
 
 class ViralBlackCatPrototypeApp extends StatelessWidget {
   const ViralBlackCatPrototypeApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Viral Black Cat',
+        title: 'Viral Black Cat Video Lab',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: Brightness.dark,
@@ -17,6 +18,6 @@ class ViralBlackCatPrototypeApp extends StatelessWidget {
           scaffoldBackgroundColor: const Color(0xFF101014),
           useMaterial3: true,
         ),
-        home: const GameScreen(),
+        home: const VideoLabScreen(),
       );
 }

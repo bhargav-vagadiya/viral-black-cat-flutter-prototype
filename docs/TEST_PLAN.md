@@ -1,30 +1,38 @@
-# Android Test Plan
+# Android Video Prototype Test Plan
 
-## Setup
-- [ ] Generate the Flutter Android host project with the installed stable Flutter SDK.
-- [ ] Add both MP4 files under `assets/videos/`.
-- [ ] Run `flutter pub get`, `flutter analyze`, and `flutter test`.
-- [ ] Test on a physical Android phone; emulator video performance is not sufficient.
+## Build gate
 
-## Raw playback
-- [ ] Bonking clip loops continuously.
-- [ ] Clapping clip plays through once.
-- [ ] Pause, resume, and scrub work.
-- [ ] Switching clips disposes the old player.
-- [ ] Background/foreground lifecycle is stable.
+- [ ] Flutter analysis passes.
+- [ ] Widget tests pass.
+- [ ] Debug APK builds and is downloadable from GitHub Actions.
+- [ ] APK installs and launches on an Android device.
 
-## Chroma key
-- [ ] Verify the renderer samples actual video frames (not a static sample or overlay).
-- [ ] Green is transparent over contrasting backgrounds.
-- [ ] Fine fur edges remain acceptable.
-- [ ] Green spill is controlled.
-- [ ] No flashing at loop boundaries.
+## Raw video behavior
 
-## Combined performance
-- [ ] Flame target animation remains responsive during video playback.
-- [ ] Run five minutes per clip.
-- [ ] Record phone model, Android version, observed jank/FPS, memory, temperature, and errors.
+- [ ] Bonking clip starts automatically and loops continuously.
+- [ ] Clapping clip starts automatically and plays once.
+- [ ] Switching between clips disposes the previous native view/player.
+- [ ] Playback stays at the original speed.
+- [ ] Video audio is muted.
+- [ ] The video remains portrait and does not stretch.
 
-## Decision
-- [ ] PASS: proceed with Flutter + Flame architecture.
-- [ ] FAIL: test native rendering alternatives or retain Unity.
+## Chroma key and transparency
+
+- [ ] Green is transparent over checkerboard, dark, and yellow backgrounds.
+- [ ] Black cat details remain opaque.
+- [ ] Fine fur edges are acceptable.
+- [ ] Green spill is sufficiently reduced.
+- [ ] No black/green flash appears at loop boundaries.
+- [ ] Transparent Android platform-view composition works on the target device.
+
+## Lifecycle and performance
+
+- [ ] Backgrounding the app pauses playback.
+- [ ] Returning to the app resumes playback.
+- [ ] Switching clips repeatedly does not leak player/GL resources.
+- [ ] Run each clip continuously for at least five minutes.
+- [ ] Record device model, Android version, visual artifacts, jank, memory, and temperature.
+
+## Exit decision
+
+Proceed to game integration only after the physical-device playback, chroma-key quality, lifecycle, and sustained-performance checks pass.
