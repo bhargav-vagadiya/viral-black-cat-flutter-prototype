@@ -2,7 +2,6 @@
 """Inject pinned Google Filament artifacts into the generated Android app module."""
 from pathlib import Path
 import re
-import sys
 
 candidates = [Path('android/app/build.gradle.kts'), Path('android/app/build.gradle')]
 gradle_file = next((path for path in candidates if path.is_file()), None)
@@ -19,7 +18,7 @@ if all(line.strip() in text for line in artifacts):
     print(f'Filament 1.81.0 already configured in {gradle_file}')
     raise SystemExit(0)
 
-match = re.search(r'(?m)^dependencies\\s*\\{', text)
+match = re.search(r'(?m)^dependencies\s*\{', text)
 if not match:
     raise SystemExit(f'No dependencies {{}} block found in {gradle_file}')
 open_brace = text.find('{', match.start())
@@ -36,7 +35,7 @@ for index in range(open_brace, len(text)):
 if close_brace is None:
     raise SystemExit(f'Unclosed dependencies block in {gradle_file}')
 
-addition = '\\n' + '\\n'.join(artifacts) + '\\n'
+addition = '\n' + '\n'.join(artifacts) + '\n'
 text = text[:close_brace] + addition + text[close_brace:]
 gradle_file.write_text(text, encoding='utf-8')
 print(f'Added Filament 1.81.0 dependencies to {gradle_file}')
