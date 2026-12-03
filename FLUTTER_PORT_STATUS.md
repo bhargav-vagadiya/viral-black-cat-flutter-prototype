@@ -59,3 +59,18 @@ Port level selection, shop, results and navigation; then apply the bright electr
 ## Current limitation
 
 The existing Flutter `GameScreen` is still a temporary demo with a sine-wave timing target and simplified win/loss rules. It is not a faithful port and must be replaced during milestone B. Do not present it as the completed game.
+
+
+### B — native video clock bridge (source committed; CI/device validation pending)
+
+Added:
+- `ChromaVideoSurface.playbackSnapshot()` exposes prepared/playing state, current position and clip duration directly from the existing Android `MediaPlayer`.
+- Per-platform-view Flutter `MethodChannel` supports `getPlaybackSnapshot`, `pause`, and `resume`; no second decoder/player is created.
+- `ChromaCatVideoController` polls the native clock every 33 ms, publishes position/duration/readiness, and detects MediaPlayer loop resets with a cycle counter.
+- Video Lab displays the live video position, duration, and detected loop number for visual verification.
+
+Important:
+- This is a source-level bridge. It is not yet device-verified for clock precision, loop-boundary detection, or lifecycle behavior.
+- The 33 ms poll interval is an observation cadence, not a guarantee of 33 ms hit accuracy. MediaPlayer position reporting is millisecond-valued but may update at video-frame cadence.
+- Gameplay has not yet been switched to this controller. Do not use the old sine-wave demo for timing.
+- Next: wait for CI, install on Android, verify clock increments smoothly and loop count increments once per clip loop; then implement configured swing-window evaluation and one-hit-per-swing using (videoCycle, impactWindowIndex) as the unique swing key.
