@@ -34,6 +34,10 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Verify Gradle can resolve the Android app
+        working-directory: android
+        run: ./gradlew :app:dependencies --no-daemon
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -49,10 +53,6 @@ jobs:
           test -s gradlew.bat
           test -s gradle/wrapper/gradle-wrapper.jar
           test -s gradle/wrapper/gradle-wrapper.properties
-
-      - name: Verify Gradle can resolve the Android app
-        working-directory: android
-        run: ./gradlew :app:dependencies --no-daemon
 
       - name: Commit wrapper files to repository
         run: |
