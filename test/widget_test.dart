@@ -2,8 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:viral_black_cat_flutter_prototype/app.dart';
 
 void main() {
-  testWidgets('prototype screen renders', (tester) async {
+  testWidgets('game home screen renders and can start a round', (tester) async {
+    await tester.view.setPhysicalSize(const Size(900, 1600));
+    await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(const ViralBlackCatPrototypeApp());
-    expect(find.text('VIRAL BLACK CAT LAB'), findsOneWidget);
+    expect(find.text('BLACK CAT'), findsOneWidget);
+    expect(find.text('START GAME'), findsOneWidget);
+    await tester.tap(find.text('START GAME'));
+    await tester.pump();
+    expect(find.text('BONK!'), findsOneWidget);
+    await tester.view.resetPhysicalSize();
+    await tester.view.resetDevicePixelRatio();
   });
 }
