@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'logic/challenge_library.dart';
-import 'logic/difficulty_manager.dart';
 import 'logic/game_storage.dart';
 import 'logic/level_generator.dart';
 import 'models/challenge_type.dart';
@@ -38,7 +36,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<ImpactWindow> _windows = [];
   int _level = 1, _seed = 0, _selectedId = -1, _nextTargetId = 0;
   int _seconds = 30, _score = 0, _combo = 0, _bestCombo = 0, _hits = 0, _misses = 0;
-  int _doublePair = 0, _elapsedMs = 0;
+  int _doublePair = 0;
   int _timeBonusSeconds = 0;
   bool _lastVideoReady = false;
   bool _lastVideoPlaying = false;
@@ -178,7 +176,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       return;
     }
     final elapsed = _stopwatch?.elapsedMilliseconds ?? 0;
-    _elapsedMs = elapsed;
     final remaining = (_config!.durationSeconds + _timeBonusSeconds - elapsed / 1000).ceil();
     if (remaining <= 0) {
       _seconds = 0;
@@ -198,7 +195,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _activeWindowKey = activeKey;
     _slowRemaining = math.max(0, _slowRemaining - .05);
     _aimRemaining = math.max(0, _aimRemaining - .05);
-    if (_slowRemaining == 0) _slow = false;
+    if (_slowRemaining == 0) { _slow = false; }
     if (_aimRemaining == 0) _aim = false;
     if (mounted) setState(() {
       _seconds = remaining;
@@ -352,7 +349,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final c = _config!;
-    final challenge = _challengeName(c.challenge);
     final calibrationReady = _windows.isNotEmpty;
     return Scaffold(
       backgroundColor: const Color(0xFF101014),
@@ -381,8 +377,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               ))),
               for (final target in _targets)
                 Positioned(
-                  left: (constraints.maxWidth * (.5 + target.x * .43)).clamp(0, constraints.maxWidth - 76),
-                  top: (videoHeight * (.5 - target.y * .43)).clamp(0, videoHeight - 76),
+                  left: (constraints.maxWidth * (.5 + _targetX(target) * .43)).clamp(0, constraints.maxWidth - 88),
+                  top: (videoHeight * (.5 - _targetY(target) * .43)).clamp(0, videoHeight - 88),
                   child: GestureDetector(
                     onTap: !_playing || _paused || _finished ? null : () => setState(() => _selectedId = target.id),
                     child: AnimatedContainer(
