@@ -11,6 +11,7 @@ if gradle_file is None:
 text = gradle_file.read_text(encoding='utf-8')
 artifacts = [
     '    implementation("com.google.android.filament:filament-android:1.81.0")',
+    '    implementation("com.google.android.filament:gltfio-android:1.81.0")',
     '    implementation("com.google.android.filament:filament-utils-android:1.81.0")',
     '    implementation("com.google.android.filament:filamat-android:1.81.0")',
 ]
