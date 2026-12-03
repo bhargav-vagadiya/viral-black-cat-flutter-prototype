@@ -10,8 +10,14 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout prototype
+      - name: Checkout BONK RUSH
         uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -19,38 +25,35 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android host project
-        run: flutter create --platforms=android --org com.viralblackcat --project-name viral_black_cat .
-
-      - name: Add pinned Filament Android dependencies
-        run: python3 tooling/patch_filament_gradle.py
-
-      - name: Package original videos and Training Yard model for Android
+      - name: Verify committed Android project
         run: |
+          test -s android/settings.gradle.kts
+          test -s android/build.gradle.kts
+          test -s android/app/build.gradle.kts
+          test -s android/gradle/wrapper/gradle-wrapper.properties
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          test -s android/gradlew
           test -s assets/videos/bonking_cat.mp4
           test -s assets/videos/clapping_cat.mp4
-          mkdir -p android/app/src/main/assets
-          cp assets/videos/bonking_cat.mp4 android/app/src/main/assets/bonking_cat.mp4
-          cp assets/videos/clapping_cat.mp4 android/app/src/main/assets/clapping_cat.mp4
           test -s assets/models/training_yard.glb
-          cp assets/models/training_yard.glb android/app/src/main/assets/training_yard.glb
+          echo "Committed Android project and runtime assets are present."
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
-      - name: Analyze
+      - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos
 
-      - name: Run tests
+      - name: Run Flutter tests
         run: flutter test
 
       - name: Clean Flutter build outputs
         run: flutter clean
 
-      - name: Restore dependencies after clean
+      - name: Restore Flutter dependencies
         run: flutter pub get
 
-      - name: Build debug APK
+      - name: Build Android debug APK
         run: flutter build apk --debug
 
       - name: Upload debug APK artifact
