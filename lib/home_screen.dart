@@ -3,6 +3,7 @@ import 'game/booster_shop_screen.dart';
 import 'game/calibration_screen.dart';
 import 'game/level_selection_screen.dart';
 import 'video/chroma_cat_video.dart';
+import 'game/training_yard_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -31,6 +32,13 @@ class HomeScreen extends StatelessWidget {
                 child: const ChromaCatVideo(video: 'bonking_cat.mp4', loop: true),
               )),
               const SizedBox(height: 28),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainingYardScreen())),
+                icon: const Icon(Icons.view_in_ar),
+                label: const Text('3D TRAINING YARD (RENDERING SPIKE)'),
+                style: OutlinedButton.styleFrom(foregroundColor: yellow, side: const BorderSide(color: yellow)),
+              ),
+              const SizedBox(height: 10),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: Colors.black, padding: const EdgeInsets.all(18)),
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LevelSelectionScreen())),
