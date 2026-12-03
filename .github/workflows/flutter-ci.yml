@@ -1,4 +1,4 @@
-name: Flutter Video Prototype APK
+name: Viral Black Cat Flutter Game APK
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: viral-black-cat-video-prototype-debug-apk
+          name: viral-black-cat-flutter-game-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
