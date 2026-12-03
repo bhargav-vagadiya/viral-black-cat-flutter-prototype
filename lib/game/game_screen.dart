@@ -55,6 +55,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _initialize();
   }
 
+  void _onVideoChanged() {
+    final ready = _video.isReady;
+    final playing = _video.snapshot.playing;
+    if (ready != _lastVideoReady || playing != _lastVideoPlaying) {
+      _lastVideoReady = ready;
+      _lastVideoPlaying = playing;
+      if (mounted) setState(() {});
+    }
+  }
+
   Future<void> _initialize() async {
     final values = await Future.wait([
       GameStorage.selectedLevel(),
