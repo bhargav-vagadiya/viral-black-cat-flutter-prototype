@@ -6,8 +6,8 @@ import 'package:viral_black_cat_flutter_prototype/app.dart';
 void main() {
   testWidgets('ported game opens on its main menu', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    await tester.view.setPhysicalSize(const Size(900, 1200));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
 
     await tester.pumpWidget(const ViralBlackCatPrototypeApp());
 
@@ -17,7 +17,7 @@ void main() {
     expect(find.text('TIMING CALIBRATION'), findsOneWidget);
 
     debugDefaultTargetPlatformOverride = null;
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 }
