@@ -47,7 +47,7 @@ class LevelGenerator {
       normalTargetCount: normalCount,
       decoyCount: challenge == ChallengeType.fakeTargets ||
               challenge == ChallengeType.fakeBonk
-          ? (1 + band).clamp(0, 4)
+          ? (1 + band).clamp(0, 4).toInt()
           : 0,
       hasBoss: challenge == ChallengeType.bossTarget,
       spawnPositions: List.unmodifiable(positions),
