@@ -23,6 +23,7 @@ class ChromaVideoSurface(
     private var oesTexture = 0
     private var surfaceTexture: SurfaceTexture? = null
     private var mediaPlayer: MediaPlayer? = null
+    private var videoSurface: Surface? = null
     private var program = 0
     private var frameAvailable = false
     private val transform = FloatArray(16)
@@ -37,7 +38,7 @@ class ChromaVideoSurface(
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 16, 0)
         holder.setFormat(PixelFormat.TRANSLUCENT)
-        setZOrderOnTop(true)
+        setZOrderMediaOverlay(true)
         setRenderer(this)
         renderMode = RENDERMODE_CONTINUOUSLY
         preserveEGLContextOnPause = false
@@ -106,7 +107,8 @@ class ChromaVideoSurface(
             afd.close()
             player.isLooping = shouldLoop
             player.setVolume(0f, 0f)
-            player.setSurface(Surface(surfaceTexture))
+            videoSurface = Surface(surfaceTexture)
+            player.setSurface(videoSurface)
             player.setOnPreparedListener { it.start() }
             player.setOnErrorListener { _, _, _ -> true }
             mediaPlayer = player
@@ -121,6 +123,8 @@ class ChromaVideoSurface(
             try { mediaPlayer?.stop() } catch (_: Exception) {}
             mediaPlayer?.release()
             mediaPlayer = null
+            videoSurface?.release()
+            videoSurface = null
             surfaceTexture?.setOnFrameAvailableListener(null)
             surfaceTexture?.release()
             surfaceTexture = null
@@ -190,7 +194,8 @@ class ChromaVideoSurface(
                 float key = smoothstep(uSimilarity, uSimilarity + uSmoothness, green);
                 float alpha = 1.0 - key;
                 float spill = green * key * 0.85;
-                gl_FragColor = vec4(max(color.r, 0.0), max(color.g - spill, 0.0), max(color.b, 0.0), alpha);
+                vec3 keyed = vec3(max(color.r, 0.0), max(color.g - spill, 0.0), max(color.b, 0.0));
+                gl_FragColor = vec4(keyed * alpha, alpha);
             }
         """
     }
