@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'game_screen.dart';
 import 'logic/game_storage.dart';
-import 'logic/challenge_library.dart';
 import 'logic/level_generator.dart';
-import 'logic/difficulty_manager.dart';
 import 'calibration_screen.dart';
 import 'models/challenge_type.dart';
 
