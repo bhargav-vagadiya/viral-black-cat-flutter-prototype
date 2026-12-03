@@ -125,13 +125,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!moving || target.kind != 'normal') return target.x;
     final speed = _config!.targetMoveSpeed * ( _config!.challenge == ChallengeType.mosquitoRush ? 1.65 : _config!.challenge == ChallengeType.doubleTrouble ? 1.25 : 1.0) * (_slow ? .5 : 1.0);
     return target.x + math.sin(_elapsedMs / 1000 * speed + target.phase) * .045;
-  }\n
+  }
+
   double _targetY(_Target target) {
     final moving = _config!.challenge == ChallengeType.targetSwarm || _config!.challenge == ChallengeType.mosquitoRush || _config!.challenge == ChallengeType.doubleTrouble;
     if (!moving || target.kind != 'normal') return target.y;
     final speed = _config!.targetMoveSpeed * (_slow ? .5 : 1.0);
     return target.y + math.cos(_elapsedMs / 1300 * speed + target.phase) * .025;
-  }\n
+  }
+
   void _start() {
     if (_windows.isEmpty || !_video.isReady || !_video.snapshot.playing) return;
     _ticker?.cancel();
