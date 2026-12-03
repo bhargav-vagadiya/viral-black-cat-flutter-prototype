@@ -1,30 +1,35 @@
-# Viral Black Cat — Flutter Rendering Prototype
+# Viral Black Cat — Flutter Android Prototype
 
-A separate technical spike for validating real-time green-screen removal on the original Viral Black Cat videos before deciding whether to migrate the game from Unity.
+A Flutter/Android implementation of the Viral Black Cat timing game.
 
-## Goal
+## Current implementation
 
-- Play the original bonking and clapping clips on Android.
-- Validate a real video-texture chroma-key path, not just a shader over a placeholder.
-- Keep a raw-video baseline and compare image quality/performance.
-- Run a tiny Flame gameplay layer alongside video playback.
+- Bright electric-yellow game UI with a timing target, score, combo, countdown, and retry flow.
+- Five-hit objective, three-miss failure condition, and increasing level objective.
+- Four local gameplay boosters: Slow Motion, Mega Bonk, Auto Aim, and Extra Time. Each can be used once per level.
+- Native Android video playback using MediaPlayer + SurfaceTexture + OpenGL ES.
+- The OpenGL fragment shader keys green pixels and composites the original cat clip with transparency.
+- Bonking clip loops during play and on failure; clapping clip plays once on victory.
+- Video audio is muted.
+- No advertising SDK or ad behavior is included.
 
-> Flame handles gameplay. It does not provide chroma-keying. The shader/render bridge must process decoded video frames.
+## Original video assets
 
-## Assets
+The manually triggered GitHub Actions workflow retrieves the two original MP4 files from the Unity source repository and stages them in both Flutter assets and Android app assets. You do not need Codespaces or manual file transfer.
 
-Place the source videos at:
-- `assets/videos/bonking_cat.mp4`
-- `assets/videos/clapping_cat.mp4`
+## Build
 
-The source Unity repository contains these two original MP4 assets. The GitHub connector can inspect the source tree but cannot transfer binary MP4 blobs through its text-only file API. To copy them safely without uploading them in chat, open this repository in Codespaces, authenticate with `gh auth login` if needed, and run `bash tooling/copy_source_videos.sh`.
+Open **Actions → Flutter APK Build → Run workflow** only when you want to build. The workflow is intentionally manual-only; normal commits do not start GitHub Actions.
 
-## Setup
+The workflow:
+1. Checks out the original Unity video files.
+2. Generates the Android host project.
+3. Copies the MP4s into Android assets for native MediaPlayer.
+4. Runs Flutter dependency resolution, static analysis, widget tests, and a debug APK build.
+5. Uploads the APK as a workflow artifact.
 
-Install Flutter stable and Android SDK, then run `flutter pub get` and `flutter run` after generating/adding the Android host platform directory.
+## Important validation notes
 
-## Technical decision gate
+The source code now contains a real Android OpenGL chroma-key renderer, not a Flutter overlay shader pretending to key video. However, final image quality, device GPU compatibility, transparency composition, memory use, and timing must still be validated on a physical Android device. The impact frame of the cat clip has not yet been calibrated, so the current gameplay timing target is a standalone prototype mechanic rather than a frame-synchronized bonk.
 
-`video_player` exposes video as a platform texture; its normal widget is not automatically a sampler input to a custom `FragmentProgram`. A Flutter overlay shader cannot simply read pixels from the widget beneath it. The next real chroma-key experiment is a Kotlin/OpenGL ES renderer (MediaCodec -> SurfaceTexture external OES texture -> chroma-key fragment shader -> Flutter TextureRegistry output), or a short alpha-video preprocessing test. See `docs/RENDERING_SPIKE.md`.
-
-Do not build the full game until actual keyed playback is demonstrated on a physical Android device.
+The game is an early playable prototype, not a store-ready release. The procedural challenge set, persistent progression, audio design, accessibility, device testing, and ad integration remain future work. Ads are deliberately excluded until requested.
