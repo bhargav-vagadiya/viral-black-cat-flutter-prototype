@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'game/booster_shop_screen.dart';
 import 'game/calibration_screen.dart';
 import 'game/level_selection_screen.dart';
-import 'game/booster_shop_screen.dart';
 import 'video/chroma_cat_video.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -12,42 +12,48 @@ class HomeScreen extends StatelessWidget {
     backgroundColor: const Color(0xFF101014),
     body: SafeArea(child: Stack(children: [
       Positioned.fill(child: CustomPaint(painter: _HomeGrid())),
-      Padding(padding: const EdgeInsets.all(24), child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Spacer(),
-          const Icon(Icons.bolt, color: yellow, size: 64),
-          const SizedBox(height: 10),
-          const Text('VIRAL BLACK CAT', textAlign: TextAlign.center,
-            style: TextStyle(color: yellow, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 2)),
-          const Text('TIMING BONK', textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 4)),
-          const SizedBox(height: 28),
-          SizedBox(height: 250, child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: const ChromaCatVideo(video: 'bonking_cat.mp4', loop: true),
-          )),
-          const SizedBox(height: 28),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: Colors.black, padding: const EdgeInsets.all(18)),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LevelSelectionScreen())),
-            child: const Text('PLAY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+      SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 18),
+              const Icon(Icons.bolt, color: yellow, size: 64),
+              const SizedBox(height: 10),
+              const Text('VIRAL BLACK CAT', textAlign: TextAlign.center,
+                style: TextStyle(color: yellow, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 2)),
+              const Text('TIMING BONK', textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 4)),
+              const SizedBox(height: 28),
+              SizedBox(height: 250, child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: const ChromaCatVideo(video: 'bonking_cat.mp4', loop: true),
+              )),
+              const SizedBox(height: 28),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: Colors.black, padding: const EdgeInsets.all(18)),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LevelSelectionScreen())),
+                child: const Text('PLAY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalibrationScreen())),
+                icon: const Icon(Icons.tune), label: const Text('TIMING CALIBRATION'),
+                style: OutlinedButton.styleFrom(foregroundColor: yellow, side: const BorderSide(color: yellow)),
+              ),
+              TextButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BoosterShopScreen())),
+                child: const Text('BOOSTER INVENTORY'),
+              ),
+              const SizedBox(height: 18),
+              const Text('Original cat video • electric yellow edition', textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white38, fontSize: 11)),
+              const SizedBox(height: 12),
+            ],
           ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalibrationScreen())),
-            icon: const Icon(Icons.tune), label: const Text('TIMING CALIBRATION'),
-            style: OutlinedButton.styleFrom(foregroundColor: yellow, side: const BorderSide(color: yellow)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BoosterShopScreen())),
-            child: const Text('BOOSTER INVENTORY'),
-          ),
-          const Spacer(),
-          const Text('Original cat video • electric yellow edition', textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white38, fontSize: 11)),
-        ],
-      )),
+        ),
+      ),
     ])),
   );
 }
