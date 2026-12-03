@@ -34,10 +34,6 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
-      - name: Verify Gradle can resolve the Android app
-        working-directory: android
-        run: ./gradlew :app:dependencies --no-daemon
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -66,8 +62,9 @@ jobs:
             git push origin HEAD:${GITHUB_REF_NAME}
           fi
 
-      - name: Resolve Flutter dependencies
-        run: flutter pub get
+      - name: Verify Gradle can resolve the Android app
+        working-directory: android
+        run: ./gradlew :app:dependencies --no-daemon
 
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos
