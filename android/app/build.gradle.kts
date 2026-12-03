@@ -38,10 +38,6 @@ android {
                 "../../assets/videos",
                 "../../assets/models"
             )
-            // These two source roots each contain a documentation README.md.
-            // They are repository docs, not runtime assets; exclude both copies
-            // so AGP does not fail mergeDebugAssets on duplicate relative paths.
-            assets.exclude("README.md")
         }
     }
 
