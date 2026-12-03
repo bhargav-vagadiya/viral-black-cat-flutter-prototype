@@ -49,7 +49,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   void _finish(bool victory) {
     _clock?.cancel();
     _boostTimer?.cancel();
-    setState(() { _playing = false; _won = victory; _lost = !victory; });
+    setState(() { _playing = false; _won = victory; _lost = !victory; if (victory) _level++; });
   }
 
   void _bonk() {
@@ -71,7 +71,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       _usedBoosters.add(name);
       if (name == 'MEGA') { _hits = 5 + (_level - 1); _score += 500; }
       if (name == 'TIME') _seconds += 10;
-      if (name == 'SLOW') _slowMotion = true;
+      if (name == 'SLOW') { _slowMotion = true; _motion.duration = const Duration(milliseconds: 3000); }
       if (name == 'AIM') _autoAim = true;
     });
     if (name == 'MEGA') { _finish(true); return; }
@@ -79,7 +79,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       _boostTimer?.cancel();
       _boostTimer = Timer(const Duration(seconds: 8), () {
         if (!mounted) return;
-        setState(() { _slowMotion = false; _autoAim = false; });
+        setState(() { _slowMotion = false; _autoAim = false; _motion.duration = const Duration(milliseconds: 1500); });
       });
     }
   }
