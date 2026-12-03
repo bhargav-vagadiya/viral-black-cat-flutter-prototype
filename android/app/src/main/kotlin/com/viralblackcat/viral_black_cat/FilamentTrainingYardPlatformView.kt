@@ -1,0 +1,73 @@
+package com.viralblackcat.viral_black_cat
+
+import android.content.Context
+import android.view.Choreographer
+import android.view.SurfaceView
+import com.google.android.filament.utils.ModelViewer
+import io.flutter.plugin.platform.PlatformView
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * Native Filament-backed 3D Training Yard surface.
+ *
+ * Filament owns the render loop and GPU resources; Flutter only hosts this platform view.
+ */
+internal class FilamentTrainingYardPlatformView(
+    context: Context,
+    private val onDisposed: (FilamentTrainingYardPlatformView) -> Unit
+) : PlatformView {
+    private val surfaceView = SurfaceView(context)
+    private val modelViewer = ModelViewer(surfaceView)
+    private var disposed = false
+    private var lifecyclePaused = false
+
+    private val frameCallback = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (disposed || lifecyclePaused) return
+            modelViewer.render(frameTimeNanos)
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    init {
+        val bytes = context.assets.open("training_yard.glb").use { it.readBytes() }
+        val modelBuffer = ByteBuffer.allocateDirect(bytes.size)
+            .order(ByteOrder.nativeOrder())
+            .apply {
+                put(bytes)
+                rewind()
+            }
+        modelViewer.loadModelGlb(modelBuffer)
+
+        // Conservative mobile defaults; profiling will determine final quality tiers.
+        modelViewer.view.renderQuality = modelViewer.view.renderQuality.apply {
+            hdrColorBuffer = com.google.android.filament.View.QualityLevel.MEDIUM
+        }
+        modelViewer.view.antiAliasing = com.google.android.filament.View.AntiAliasing.FXAA
+        Choreographer.getInstance().postFrameCallback(frameCallback)
+    }
+
+    override fun getView() = surfaceView
+
+    fun pauseForLifecycle() {
+        lifecyclePaused = true
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
+    }
+
+    fun resumeForLifecycle() {
+        if (disposed || !lifecyclePaused) return
+        lifecyclePaused = false
+        Choreographer.getInstance().postFrameCallback(frameCallback)
+    }
+
+    override fun dispose() {
+        if (disposed) return
+        disposed = true
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
+        // ModelViewer also registers a detach listener and destroys its engine when the
+        // SurfaceView leaves the hierarchy. The explicit call makes teardown deterministic.
+        modelViewer.destroy()
+        onDisposed(this)
+    }
+}
