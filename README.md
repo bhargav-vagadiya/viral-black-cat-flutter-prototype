@@ -17,7 +17,7 @@ Place the source videos at:
 - `assets/videos/bonking_cat.mp4`
 - `assets/videos/clapping_cat.mp4`
 
-The source Unity repository contains these two original MP4 assets. They have not yet been copied into this repository because the connected GitHub file API does not expose binary blob transfer.
+The source Unity repository contains these two original MP4 assets. The GitHub connector can inspect the source tree but cannot transfer binary MP4 blobs through its text-only file API. To copy them safely without uploading them in chat, open this repository in Codespaces, authenticate with `gh auth login` if needed, and run `bash tooling/copy_source_videos.sh`.
 
 ## Setup
 
