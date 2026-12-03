@@ -1,4 +1,4 @@
-name: Complete Android Gradle Wrapper
+name: BONK RUSH Android Build and APK Release
 
 on:
   workflow_dispatch:
