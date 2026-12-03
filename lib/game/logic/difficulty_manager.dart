@@ -26,25 +26,23 @@ class DifficultyManager {
     if (level <= 5) return 35 + (level - 2) * 2.5;
     if (level <= 15) return 45 + (level - 6) * 1.5;
     if (level <= 30) return 60 + (level - 16) * 0.35;
-    return (65 + (level <= 0 ? 0 : _log2(level)) * 3).clamp(0, 90);
+    return (65 + _log2(level) * 3).clamp(0.0, 90.0).toDouble();
   }
 
   static double targetSpeed(int level) =>
-      (0.8 + _log2(level < 1 ? 1 : level) * 0.22).clamp(0, 2.8);
+      (0.8 + _log2(level < 1 ? 1 : level) * 0.22)
+          .clamp(0.0, 2.8)
+          .toDouble();
 
   static double reactionWindowSeconds(int level) =>
-      (0.85 - _log2(level < 1 ? 1 : level) * 0.045).clamp(0.32, 1);
+      (0.85 - _log2(level < 1 ? 1 : level) * 0.045)
+          .clamp(0.32, 1.0)
+          .toDouble();
 
   static double _log2(int value) => _ln(value) / _ln(2);
 
   static double _ln(int value) {
-    // Dart core has no logarithm helper on int; use the double implementation.
-    return _naturalLog(value.toDouble());
-  }
-
-  static double _naturalLog(double value) {
-    // Stable enough for the same monotonic progression formulas as Unity Mathf.Log.
-    var x = value;
+    var x = value.toDouble();
     var result = 0.0;
     while (x >= 2) {
       x /= 2;
