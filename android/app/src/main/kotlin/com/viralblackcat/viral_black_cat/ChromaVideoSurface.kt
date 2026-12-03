@@ -278,7 +278,8 @@ internal class ChromaVideoSurface(
             varying vec2 vTexCoord;
             void main() {
                 gl_Position = aPosition;
-                vTexCoord = (uTexMatrix * vec4(aTexCoord, 0.0, 1.0)).xy;
+                vec4 transformedTexCoord = uTexMatrix * vec4(aTexCoord, 0.0, 1.0);
+                vTexCoord = vec2(transformedTexCoord.x, 1.0 - transformedTexCoord.y);
             }
         """
 
