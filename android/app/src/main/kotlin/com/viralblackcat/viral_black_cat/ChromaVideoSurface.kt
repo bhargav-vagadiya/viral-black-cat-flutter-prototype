@@ -37,7 +37,8 @@ internal class ChromaVideoSurface(
     private var matrixLocation = -1
     private var frameAvailable = false
     private var prepared = false
-    private var wantsPlayback = true
+    private var gameplayPaused = false
+    private var lifecyclePaused = false
     private var released = false
     private val transform = FloatArray(16).also { Matrix.setIdentityM(it, 0) }
     private val vertices: FloatBuffer = floatBuffer(
@@ -152,7 +153,7 @@ internal class ChromaVideoSurface(
             player.setSurface(output)
             player.setOnPreparedListener {
                 prepared = true
-                if (wantsPlayback && !released) it.start()
+                if (!gameplayPaused && !lifecyclePaused && !released) it.start()
             }
             player.setOnErrorListener { _, _, _ -> true }
             mediaPlayer = player
@@ -187,7 +188,7 @@ internal class ChromaVideoSurface(
 
     @Synchronized
     fun pauseForGameplay() {
-        wantsPlayback = false
+        gameplayPaused = true
         try {
             if (prepared && mediaPlayer?.isPlaying == true) mediaPlayer?.pause()
         } catch (_: IllegalStateException) { }
@@ -196,14 +197,14 @@ internal class ChromaVideoSurface(
     @Synchronized
     fun resumeForGameplay() {
         if (released) return
-        wantsPlayback = true
+        gameplayPaused = false
         try {
-            if (prepared && mediaPlayer?.isPlaying == false) mediaPlayer?.start()
+            if (prepared && !lifecyclePaused && mediaPlayer?.isPlaying == false) mediaPlayer?.start()
         } catch (_: IllegalStateException) { }
     }
 
     fun pauseForLifecycle() {
-        wantsPlayback = false
+        lifecyclePaused = true
         try {
             if (mediaPlayer?.isPlaying == true) mediaPlayer?.pause()
         } catch (_: IllegalStateException) {
@@ -215,9 +216,9 @@ internal class ChromaVideoSurface(
     fun resumeForLifecycle() {
         if (released) return
         onResume()
-        wantsPlayback = true
+        lifecyclePaused = false
         try {
-            if (prepared && mediaPlayer?.isPlaying == false) mediaPlayer?.start()
+            if (prepared && !gameplayPaused && mediaPlayer?.isPlaying == false) mediaPlayer?.start()
         } catch (_: IllegalStateException) {
             // The player is not ready to resume yet; onPrepared will start it.
         }
@@ -226,7 +227,8 @@ internal class ChromaVideoSurface(
     fun release() {
         if (released) return
         released = true
-        wantsPlayback = false
+        gameplayPaused = true
+        lifecyclePaused = true
         onPause()
         try {
             mediaPlayer?.setSurface(null)
