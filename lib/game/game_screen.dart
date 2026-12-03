@@ -22,6 +22,7 @@ class _Target {
   final double x, y, phase;
   int hp;
   bool get isDecoy => kind == 'decoy';
+  bool get isBoss => kind == 'boss';
 }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
