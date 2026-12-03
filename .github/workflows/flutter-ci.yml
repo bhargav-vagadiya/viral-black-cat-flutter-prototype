@@ -7,17 +7,47 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Transfer original binary MP4 assets directly between GitHub runners.
+      - name: Checkout original Unity video assets
+        uses: actions/checkout@v4
+        with:
+          repository: bhargava-vagadiya/viral-black-cat
+          ref: game
+          path: _unity_source
+          sparse-checkout: |
+            Assets/bonking_cat.mp4
+            Assets/clapping_cat.mp4
+          sparse-checkout-cone-mode: false
+
+      - name: Add original videos to prototype
+        run: |
+          mkdir -p assets/videos
+          cp _unity_source/Assets/bonking_cat.mp4 assets/videos/bonking_cat.mp4
+          cp _unity_source/Assets/clapping_cat.mp4 assets/videos/clapping_cat.mp4
+          rm -rf _unity_source
+          if ! git diff --quiet -- assets/videos; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/videos/bonking_cat.mp4 assets/videos/clapping_cat.mp4
+            git commit -m "Add original cat video assets [skip ci]"
+            git push
+          fi
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      # The repository is intentionally source-first. Generate the standard
-      # Android host project using the runner's installed Flutter stable SDK.
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.viralblackcat .
       - run: flutter pub get
