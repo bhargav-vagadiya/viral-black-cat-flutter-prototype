@@ -17,28 +17,26 @@ is_kotlin = gradle_file.suffix == ".kts"
 
 if is_kotlin:
     artifacts = [
-        '    implementation("com.google.android.filament:filament-android:1.81.0")',
-        '    implementation("com.google.android.filament:gltfio-android:1.81.0")',
-        '    implementation("com.google.android.filament:filament-utils-android:1.81.0")',
-        '    implementation("com.google.android.filament:filamat-android:1.81.0")',
+        'implementation("com.google.android.filament:filament-android:1.81.0")',
+        'implementation("com.google.android.filament:gltfio-android:1.81.0")',
+        'implementation("com.google.android.filament:filament-utils-android:1.81.0")',
+        'implementation("com.google.android.filament:filamat-android:1.81.0")',
     ]
 else:
     artifacts = [
-        "    implementation 'com.google.android.filament:filament-android:1.81.0'",
-        "    implementation 'com.google.android.filament:gltfio-android:1.81.0'",
-        "    implementation 'com.google.android.filament:filament-utils-android:1.81.0'",
-        "    implementation 'com.google.android.filament:filamat-android:1.81.0'",
+        "implementation 'com.google.android.filament:filament-android:1.81.0'",
+        "implementation 'com.google.android.filament:gltfio-android:1.81.0'",
+        "implementation 'com.google.android.filament:filament-utils-android:1.81.0'",
+        "implementation 'com.google.android.filament:filamat-android:1.81.0'",
     ]
 
-if all(line.strip() in content for line in artifacts):
+if all(line in content for line in artifacts):
     print(f"Filament 1.81.0 already configured in {gradle_file}")
     raise SystemExit(0)
 
-# Flutter's generated Kotlin DSL uses an indented dependencies block:
-#     dependencies {
-#     }
-# Accept leading whitespace and either DSL's ordinary block syntax.
-match = re.search(r"(?m)^([ \t]*)dependencies[ \t]*\\{", content)
+# Match dependencies blocks regardless of indentation (Flutter's generated
+# Kotlin DSL indents this block inside the android app module).
+match = re.search(r"(?m)^([ \t]*)dependencies[ \t]*\{", content)
 if not match:
     raise SystemExit(f"No dependencies {{}} block found in {gradle_file}")
 
@@ -58,8 +56,7 @@ if close_brace is None:
     raise SystemExit(f"Unclosed dependencies block in {gradle_file}")
 
 indent = match.group(1) + "    "
-artifacts = [indent + line.strip() for line in artifacts]
-addition = "\\n" + "\\n".join(artifacts) + "\\n" + match.group(1)
+addition = "\n" + "\n".join(indent + line for line in artifacts) + "\n" + match.group(1)
 content = content[:close_brace] + addition + content[close_brace:]
 gradle_file.write_text(content, encoding="utf-8")
 print(f"Added Filament 1.81.0 dependencies to {gradle_file}")
