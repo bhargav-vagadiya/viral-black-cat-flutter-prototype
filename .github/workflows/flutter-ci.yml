@@ -1,4 +1,4 @@
-name: BONK RUSH Android CI
+name: Viral Black Cat — Android APK
 
 on:
   workflow_dispatch:
@@ -7,20 +7,17 @@ permissions:
   contents: write
 
 jobs:
-  build-and-test:
+  android-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout BONK RUSH
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+          java-version: "17"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -28,46 +25,26 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify committed Android project
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze and test
         run: |
-          test -s android/settings.gradle.kts
-          test -s android/build.gradle.kts
-          test -s android/app/build.gradle.kts
-          test -s android/gradle/wrapper/gradle-wrapper.properties
-          test -s android/gradle/wrapper/gradle-wrapper.jar
-          test -s android/gradlew
-          test -s assets/videos/bonking_cat.mp4
-          test -s assets/videos/clapping_cat.mp4
-          test -s assets/models/training_yard.glb
-          echo "Committed Android project and runtime assets are present."
+          flutter analyze
+          flutter test
 
-      - name: Resolve Flutter dependencies
-        run: flutter pub get
+      - name: Build release APK
+        run: flutter build apk --release
 
-      - name: Analyze Dart code
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run Flutter tests
-        run: flutter test
-
-      - name: Clean Flutter build outputs
-        run: flutter clean
-
-      - name: Restore Flutter dependencies
-        run: flutter pub get
-
-      - name: Build Android debug APK
-        run: flutter build apk --debug
-
-      - name: Publish directly downloadable APK
+      - name: Publish APK directly
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$APK"
-          TAG="bonk-rush-android-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$TAG" "$APK#BONK RUSH Android APK" \
-            --title "BONK RUSH Android build #${GITHUB_RUN_NUMBER}" \
-            --notes "Debug APK built from commit ${GITHUB_SHA}. Download the APK asset directly; no ZIP extraction is required." \
+          TAG="viral-black-cat-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$APK#Viral Black Cat Android APK" \
+            --title "Viral Black Cat Android build ${GITHUB_RUN_NUMBER}" \
+            --notes "Release APK built from commit ${GITHUB_SHA}. Download the APK directly; no ZIP archive is created." \
             --prerelease \
             --target "$(git rev-parse HEAD)"

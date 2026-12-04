@@ -1,7 +1,7 @@
-name: viral_black_cat_flutter_prototype
-description: Flutter Android prototype for original cat video playback and chroma-key validation.
+name: viral_black_cat
+description: Viral Black Cat — Axe Attack arcade game.
 publish_to: "none"
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -9,8 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flame: ^1.21.0
-  shared_preferences: ^2.5.3
+  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:
@@ -19,3 +18,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/videos/bonking_cat.mp4
+    - assets/videos/clapping_cat.mp4
