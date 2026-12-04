@@ -243,7 +243,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     if (!_running || _paused || _finished) return;
     setState(() {
       _selectedId = target.id;
-      _feedback = target.decoy ? 'DECOY — DON'T HIT!' : 'LOCKED ON';
+      _feedback = target.decoy ? "DECOY — DON'T HIT!" : 'LOCKED ON';
       _syncNativeTargets();
     });
   }
@@ -271,7 +271,6 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       _hitLockedUntilMs = _elapsedMs + 350;
       HapticFeedback.heavyImpact();
       _arenaChannel?.invokeMethod<void>('playFeedbackSound', <String, Object>{'kind': 'decoy'});
-      _missAtMs = _elapsedMs;
       setState(() {
         _score = math.max(0, _score - 100);
         _combo = 0;
