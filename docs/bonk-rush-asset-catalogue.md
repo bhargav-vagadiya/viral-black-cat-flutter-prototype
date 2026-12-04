@@ -29,7 +29,7 @@ Gameplay nodes now included in the same scene:
 | `Arena_Crate` | Destructible/obstacle prop for later level layouts |
 | `Arena_Barrel` | Industrial obstacle and environment prop |
 
-The target and prop meshes are separate glTF meshes and nodes, not baked into the arena floor. This is the asset structure required for later per-target transforms, visibility changes and hit reactions. The current Flutter gameplay has not yet been connected to these native Filament entities.
+The target and prop meshes are separate glTF meshes and nodes, not baked into the arena floor. The arena now includes named instances for six normal targets, three moving targets, four decoys and one boss. Flutter sends live target positions and types through a per-platform-view MethodChannel; the Android Filament view applies local transforms to the matching named entities and hides unused instances. Flutter remains responsible for touch selection and game rules, while Filament renders the 3D target meshes.
 
 ## Preserved source assets
 
