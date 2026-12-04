@@ -29,7 +29,7 @@ Gameplay nodes now included in the same scene:
 | `Arena_Crate` | Destructible/obstacle prop for later level layouts |
 | `Arena_Barrel` | Industrial obstacle and environment prop |
 
-The target and prop meshes are separate glTF meshes and nodes, not baked into the arena floor. The arena now includes named instances for six normal targets, three moving targets, four decoys and one boss. Flutter sends live target positions and types through a per-platform-view MethodChannel; the Android Filament view applies local transforms to the matching named entities and hides unused instances. Flutter remains responsible for touch selection and game rules, while Filament renders the 3D target meshes.
+The target and prop meshes are separate glTF meshes and nodes, not baked into the arena floor. The arena now includes named instances for six normal targets, three moving targets, four decoys and one boss. Flutter sends live target positions and types through a per-platform-view MethodChannel; the Android Filament view applies local transforms to the matching named entities and hides unused instances. Flutter remains responsible for touch selection and game rules, while Filament renders the 3D target meshes. Successful hits freeze the selected target at its current position, apply a short scale-pop reaction in the native scene, then remove and replace the target after the impact beat. Boss targets recover after the reaction when they still have hit points.
 
 ## Preserved source assets
 
@@ -53,7 +53,7 @@ The Android Filament platform view loads `bonk_rush_arena.gltf` from APK assets.
 ## Remaining production work
 
 - Native Filament entity lookup, target transforms and hit-state animation wired to Flutter gameplay.
-- Axe impact / hit flash, sparks, flame burst, debris and shockwave effects.
+- Full axe-footage impact-frame synchronization, sparks, flame burst, debris and shockwave effects.
 - Original HUD and booster icons, campaign level art and result-screen treatments.
 - Arena variants for later campaign worlds.
 - Device profiling for sustained frame rate, memory and video/render synchronization.
