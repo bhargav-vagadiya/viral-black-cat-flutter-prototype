@@ -4,6 +4,9 @@ import android.content.Context
 import android.util.Base64
 import android.view.Choreographer
 import android.view.SurfaceView
+import android.opengl.Matrix
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
 import com.google.android.filament.utils.ModelViewer
 import io.flutter.plugin.platform.PlatformView
 import java.nio.ByteBuffer
@@ -16,6 +19,7 @@ import java.nio.ByteOrder
  */
 internal class FilamentTrainingYardPlatformView(
     context: Context,
+    private val channel: MethodChannel,
     private val onDisposed: (FilamentTrainingYardPlatformView) -> Unit
 ) : PlatformView {
     private val surfaceView = SurfaceView(context)
@@ -23,6 +27,12 @@ internal class FilamentTrainingYardPlatformView(
     private var disposed = false
     private var lifecyclePaused = false
     private var modelFitted = false
+    private val targetNames = listOf(
+        "Target_Normal", "Target_Normal_1", "Target_Normal_2", "Target_Normal_3", "Target_Normal_4", "Target_Normal_5",
+        "Target_Moving", "Target_Moving_1", "Target_Moving_2",
+        "Target_Decoy", "Target_Decoy_1", "Target_Decoy_2", "Target_Decoy_3",
+        "Target_Boss"
+    )
 
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -52,6 +62,17 @@ internal class FilamentTrainingYardPlatformView(
                 null
             }
         }
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "syncTargets" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val targets = call.argument<List<Map<String, Any>>>("targets") ?: emptyList()
+                    syncTargets(targets)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         surfaceView.setOnTouchListener { _, event ->
             modelViewer.onTouchEvent(event)
             true
@@ -63,6 +84,42 @@ internal class FilamentTrainingYardPlatformView(
         }
         modelViewer.view.antiAliasing = com.google.android.filament.View.AntiAliasing.FXAA
         Choreographer.getInstance().postFrameCallback(frameCallback)
+    }
+
+    private fun syncTargets(targets: List<Map<String, Any>>) {
+        val asset = modelViewer.asset ?: return
+        val engine = modelViewer.engine
+        val transforms = engine.transformManager
+        val grouped = mapOf(
+            "normal" to targetNames.take(6),
+            "moving" to targetNames.slice(6..8),
+            "decoy" to targetNames.slice(9..12),
+            "boss" to targetNames.takeLast(1)
+        )
+        val groupedTargets = targets.groupBy { it["type"] as? String ?: "normal" }
+        for ((type, names) in grouped) {
+            val entries = groupedTargets[type].orEmpty()
+            names.forEachIndexed { index, name ->
+                val entity = asset.getFirstEntityByName(name)
+                if (entity == 0 || !transforms.hasComponent(entity)) return@forEachIndexed
+                val instance = transforms.getInstance(entity)
+                val target = entries.getOrNull(index)
+                val matrix = FloatArray(16)
+                Matrix.setIdentityM(matrix, 0)
+                if (target == null) {
+                    Matrix.scaleM(matrix, 0, 0.0001f, 0.0001f, 0.0001f)
+                    Matrix.translateM(matrix, 0, 0f, 0f, -100f)
+                } else {
+                    val x = (target["x"] as? Number)?.toFloat() ?: 0f
+                    val y = (target["y"] as? Number)?.toFloat() ?: 0f
+                    val z = (target["z"] as? Number)?.toFloat() ?: 0.25f
+                    val scale = (target["scale"] as? Number)?.toFloat() ?: 1f
+                    Matrix.translateM(matrix, 0, x, y, z)
+                    Matrix.scaleM(matrix, 0, scale, scale, scale)
+                }
+                transforms.setTransform(instance, matrix)
+            }
+        }
     }
 
     override fun getView() = surfaceView
@@ -82,6 +139,7 @@ internal class FilamentTrainingYardPlatformView(
         if (disposed) return
         disposed = true
         Choreographer.getInstance().removeFrameCallback(frameCallback)
+        channel.setMethodCallHandler(null)
         // ModelViewer owns its Filament engine and releases it from its SurfaceView
         // detach listener. Do not destroy it here as well (that would double-release it).
         onDisposed(this)
