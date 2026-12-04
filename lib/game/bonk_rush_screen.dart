@@ -96,7 +96,11 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   }
 
   double get _beat => (_elapsedMs % 1400) / 1400.0;
-  bool get _impactWindow => _beat >= .72 && _beat <= .91;
+  double get _windowHalfWidth =>
+      ((_levelConfig?.reactionWindowSeconds ?? .85) / 1.4) / 2;
+  double get _windowCenter => .815;
+  bool get _impactWindow =>
+      (_beat - _windowCenter).abs() <= _windowHalfWidth;
 
   @override
   void initState() {
@@ -124,13 +128,18 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   void _spawnWave() {
     _targets.clear();
     final c = _levelConfig!;
-    final count = math.max(3, c.normalTargetCount + 1);
+    final count = c.normalTargetCount;
     for (var i = 0; i < count; i++) {
-      final angle = i * math.pi * 2 / count;
+      final position = i < c.spawnPositions.length
+          ? c.spawnPositions[i]
+          : SpawnPosition(
+              math.cos(i * math.pi * 2 / math.max(1, count)) * .34,
+              math.sin(i * math.pi * 2 / math.max(1, count)) * .24,
+            );
       _targets.add(_ArenaTarget(
         id: _nextId++,
-        x: math.cos(angle) * (.30 + (i.isEven ? .12 : 0)),
-        y: math.sin(angle) * (.24 + (i.isOdd ? .08 : 0)),
+        x: position.x,
+        y: position.y,
         phase: i * 1.71,
         moving: _level >= 3 && i == count - 1,
       ));
@@ -193,14 +202,16 @@ class _BonkRushScreenState extends State<BonkRushScreen>
 
   double _targetX(_ArenaTarget target) {
     if (target.hitUntilMs > _elapsedMs && target.hitX != null) return target.hitX!;
+    final speed = _levelConfig?.targetMoveSpeed ?? 1;
     final amplitude = target.moving ? .19 : .055;
-    return target.x + math.sin(_elapsedMs / (target.moving ? 520 : 900) + target.phase) * amplitude;
+    return target.x + math.sin(_elapsedMs / (target.moving ? 520 : 900) * speed + target.phase) * amplitude;
   }
 
   double _targetY(_ArenaTarget target) {
     if (target.hitUntilMs > _elapsedMs && target.hitY != null) return target.hitY!;
+    final speed = _levelConfig?.targetMoveSpeed ?? 1;
     final amplitude = target.moving ? .10 : .035;
-    return target.y + math.cos(_elapsedMs / (target.moving ? 650 : 1100) + target.phase) * amplitude;
+    return target.y + math.cos(_elapsedMs / (target.moving ? 650 : 1100) * speed + target.phase) * amplitude;
   }
 
   void _onArenaCreated(int viewId) {
@@ -283,7 +294,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _bonks++;
     _combo++;
     _bestCombo = math.max(_bestCombo, _combo);
-    final perfect = _beat >= .79 && _beat <= .86;
+    final perfect = (_beat - _windowCenter).abs() <= _windowHalfWidth * .35;
     final points = (perfect ? 150 : 100) + (_combo ~/ 3) * 25;
     setState(() {
       _score += points;
