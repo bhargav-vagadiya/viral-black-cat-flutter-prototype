@@ -77,7 +77,14 @@ internal class FilamentTrainingYardPlatformView(
                     result.success(null)
                 }
                 "playImpactSound" -> {
-                    playImpactSound()
+                    playTone(ToneGenerator.TONE_PROP_ACK, 90)
+                    result.success(null)
+                }
+                "playFeedbackSound" -> {
+                    val kind = call.argument<String>("kind") ?: "miss"
+                    val tone = if (kind == "decoy") ToneGenerator.TONE_PROP_NACK
+                        else ToneGenerator.TONE_PROP_BEEP2
+                    playTone(tone, 120)
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -96,16 +103,16 @@ internal class FilamentTrainingYardPlatformView(
         Choreographer.getInstance().postFrameCallback(frameCallback)
     }
 
-    private fun playImpactSound() {
+    private fun playTone(tone: Int, durationMs: Int) {
         if (disposed) return
         try {
             if (toneGenerator == null) {
                 toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 72)
             }
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 90)
+            toneGenerator?.startTone(tone, durationMs)
             soundHandler.postDelayed({
                 if (!disposed) toneGenerator?.stopTone()
-            }, 110)
+            }, durationMs + 20L)
         } catch (_: RuntimeException) {
             // Audio is non-critical; gameplay must continue if the device denies it.
         }
