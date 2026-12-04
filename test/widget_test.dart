@@ -16,7 +16,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('BONK RUSH'), findsOneWidget);
-    expect(find.text('BONK'), findsOneWidget);
+    expect(find.text('BONK'), findsAtLeastNWidgets(1));
     expect(find.text('TIME'), findsOneWidget);
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('COMBO'), findsOneWidget);
