@@ -1,5 +1,5 @@
 name: viral_black_cat_flutter_prototype
-description: Flutter Android prototype for original cat video playback and chroma-key validation.
+description: Android-first timing-action game with a native Filament arena.
 publish_to: "none"
 version: 0.1.0+1
 
