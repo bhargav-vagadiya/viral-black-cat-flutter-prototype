@@ -27,6 +27,7 @@ class _ArenaTarget {
     required this.phase,
     this.decoy = false,
     this.boss = false,
+    this.moving = false,
     this.hp = 1,
   });
 
@@ -36,7 +37,10 @@ class _ArenaTarget {
   final double phase;
   final bool decoy;
   final bool boss;
+  final bool moving;
   int hp;
+
+  String get nativeType => boss ? 'boss' : decoy ? 'decoy' : moving ? 'moving' : 'normal';
 }
 
 class _BonkRushScreenState extends State<BonkRushScreen>
@@ -47,6 +51,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   final _random = math.Random(77);
   final _targets = <_ArenaTarget>[];
   Timer? _loop;
+  MethodChannel? _arenaChannel;
   Stopwatch? _clock;
   LevelConfig? _levelConfig;
 
@@ -108,6 +113,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         x: math.cos(angle) * (.30 + (i.isEven ? .12 : 0)),
         y: math.sin(angle) * (.24 + (i.isOdd ? .08 : 0)),
         phase: i * 1.71,
+        moving: _level >= 3 && i == count - 1,
       ));
     }
     if (c.hasBoss) {
@@ -162,15 +168,37 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         _elapsedMs = elapsed;
         _seconds = remaining;
       });
+      _syncNativeTargets();
     });
   }
 
   double _targetX(_ArenaTarget target) {
-    return target.x + math.sin(_elapsedMs / 900 + target.phase) * .055;
+    final amplitude = target.moving ? .19 : .055;
+    return target.x + math.sin(_elapsedMs / (target.moving ? 520 : 900) + target.phase) * amplitude;
   }
 
   double _targetY(_ArenaTarget target) {
-    return target.y + math.cos(_elapsedMs / 1100 + target.phase) * .035;
+    final amplitude = target.moving ? .10 : .035;
+    return target.y + math.cos(_elapsedMs / (target.moving ? 650 : 1100) + target.phase) * amplitude;
+  }
+
+  void _onArenaCreated(int viewId) {
+    _arenaChannel = MethodChannel('bonk_rush/training_yard/$viewId');
+    _syncNativeTargets();
+  }
+
+  void _syncNativeTargets() {
+    final channel = _arenaChannel;
+    if (channel == null || !mounted) return;
+    final snapshot = _targets.map((target) => <String, Object>{
+      'id': target.id,
+      'type': target.nativeType,
+      'x': _targetX(target) * .82,
+      'y': _targetY(target) * .72,
+      'z': .18,
+      'scale': target.boss ? .52 : .34,
+    }).toList(growable: false);
+    channel.invokeMethod<void>('syncTargets', <String, Object>{'targets': snapshot});
   }
 
   void _select(_ArenaTarget target) {
@@ -178,6 +206,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     setState(() {
       _selectedId = target.id;
       _feedback = target.decoy ? 'DECOY — DON'T HIT!' : 'LOCKED ON';
+      _syncNativeTargets();
     });
   }
 
@@ -233,6 +262,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         _selectedId = _targets.firstWhere((t) => !t.decoy).id;
       }
     });
+    _syncNativeTargets();
     if (_bonks >= 10 + (_level ~/ 3)) {
       _finish(true, 'YARD CLEARED!', 'You smashed the target quota.');
     }
@@ -291,6 +321,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _nextId = 0;
     _perfect = false;
     _spawnWave();
+    _syncNativeTargets();
     setState(() {
       _finished = false;
       _won = false;
@@ -314,9 +345,10 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         fit: StackFit.expand,
         children: [
           if (defaultTargetPlatform == TargetPlatform.android)
-            const AndroidView(
+            AndroidView(
               viewType: 'bonk_rush/training_yard',
-              creationParamsCodec: StandardMessageCodec(),
+              creationParamsCodec: const StandardMessageCodec(),
+              onPlatformViewCreated: _onArenaCreated,
             )
           else
             const _FallbackArena(),
@@ -448,7 +480,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
               size: target.boss ? 29 : 23,
             ),
             Text(
-              target.decoy ? 'FAKE' : target.boss ? 'BOSS ${target.hp}' : 'BONK',
+              target.decoy ? 'FAKE' : target.boss ? 'BOSS ${target.hp}' : target.moving ? 'MOVE' : 'BONK',
               style: const TextStyle(
                   color: Colors.black,
                   fontSize: 9,
