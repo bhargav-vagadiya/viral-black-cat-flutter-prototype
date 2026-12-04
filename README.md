@@ -1,43 +1,37 @@
-# Viral Black Cat — Flutter Video Prototype
+# BONK RUSH
 
-This milestone deliberately focuses on validating the two original cat videos in Flutter before implementing the game.
+BONK RUSH is an Android-first timing-action game built with Flutter and a native Google Filament arena renderer.
 
-## What the prototype does
+## Current game implementation
 
-- Opens directly into the Video Lab.
-- Plays the original bonking MP4 continuously.
-- Plays the original clapping MP4 once.
-- Uses an Android OpenGL ES external-texture shader to remove the green screen in real time.
-- Provides checkerboard, dark, and electric-yellow preview backgrounds to make transparency and edge quality easier to inspect.
-- Mutes the source clips and preserves their original playback speed and aspect ratio.
-- Pauses playback when the Android activity is backgrounded and resumes when it returns.
-- Releases the native player and rendering resources when the platform view is disposed.
+- Launches directly into the playable BONK RUSH arena; the old prototype home and video-lab flow is no longer the app entry point.
+- Uses the native Filament Training Yard as the 3D scene.
+- Places selectable targets, decoys and boss targets over the arena with animated movement.
+- Includes a timing-window BONK action, score, combo, lives, countdown, pause, restart, level progression, and win/fail states.
+- Plays the original clapping-cat clip on victory and bonking-cat clip on failure.
+- Persists campaign progress and level selection on device.
+- Keeps the original MP4 files unmodified.
 
-## Original video assets
+## Rendering and platform architecture
 
-Both original MP4 files are committed in `assets/videos/`:
+- Flutter: HUD, touch interaction, game state, campaign progression and results.
+- Android Filament platform view: 3D Training Yard scene.
+- Android native OpenGL ES / MediaPlayer platform view: original cat video playback with chroma-key transparency.
+- Android build is produced by GitHub Actions; no local Unity installation is required.
 
-- `bonking_cat.mp4`
-- `clapping_cat.mp4`
+## Build
 
-They are copied into Android app assets during the CI build so Android's `MediaPlayer` can decode them directly. No video re-encoding is performed.
+Run **Actions → BONK RUSH Android Build and APK Release** manually, then download the APK artifact/release from the successful workflow run.
 
-## Build and test
+The CI build verifies compilation and automated checks. It does not replace physical-device validation of frame pacing, thermal behavior, GPU compatibility or video composition.
 
-A push to `main` or a manual run of **Actions → Flutter Video Prototype APK** performs:
+## Remaining game-production work
 
-1. Flutter dependency resolution.
-2. Android host project generation.
-3. Packaging of the two original videos for native playback.
-4. Flutter static analysis and widget tests.
-5. Debug APK build and artifact upload.
+The current implementation is the first playable game foundation, not the final content-complete release. The next implementation work is to move target meshes, target hit testing and impact effects into the Filament scene; align the bonking-cat overlay to the inspected impact frame; add the full campaign/Endless Rush progression and booster economy; and tune the arena art, animation, audio and device performance. Ads remain deferred until the core game is stable.
 
-Download the APK from the successful workflow run's **Artifacts** section.
+## Repository assets
 
-## Important platform and validation notes
-
-- The native chroma-key renderer is Android-only. Other platforms display an explanatory placeholder.
-- A successful CI build verifies compilation and widget tests, not the final GPU composition or visual quality.
-- The transparent platform-view composition, green spill, fur edges, sustained playback, and lifecycle behavior still require testing on a physical Android device.
-- Do not begin full game implementation until those visual and performance checks pass.
-- No ads or game mechanics are included in this video-validation milestone.
+- `assets/models/training_yard.glb` — current Training Yard environment.
+- `assets/videos/bonking_cat.mp4` — original failure/bonk clip.
+- `assets/videos/clapping_cat.mp4` — original victory clip.
+- `assets/shaders/chroma_key.frag` — chroma-key shader.
