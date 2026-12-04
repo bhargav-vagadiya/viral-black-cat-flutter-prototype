@@ -73,3 +73,12 @@ Successful hits now trigger a short procedural impact burst in Flutter: an expan
 - Successful hits also request a short native Android impact tone through the arena MethodChannel. The ToneGenerator is released with the platform view; audio failure is non-fatal.
 - Bosses retain their multi-hit behaviour, and the campaign win condition uses the generated level's required bonk quota.
 - The impact overlay currently starts at hit time; exact synchronization to the axe contact frame remains subject to measuring the source clip's frame timing and is not claimed as frame-accurate.
+
+## Combat feedback additions
+
+- Successful hit bursts now include radial sparks, small flying fragment shards, short flame tongues, a fading smoke halo and a white impact flash. These are procedural Flutter canvas effects; they are not yet physical 3D rigid-body debris.
+- Successful, mistimed and decoy hits use separate native Android tone patterns. The tone generator is released with the platform view and failures are non-fatal.
+- Penalty inputs are briefly debounced so a held/repeated tap cannot consume all lives in a single frame.
+- Round duration now follows the generated level duration (bounded to 30–90 seconds) rather than forcing every round to at least 35 seconds.
+- Widget smoke coverage now targets the BONK RUSH HUD, and deterministic campaign/difficulty tests cover level generation, arena bounds, timing-window bounds and invalid levels.
+- A GitHub Actions validation workflow now runs Flutter analysis, tests and an Android debug APK build on development-branch pushes and pull requests.
