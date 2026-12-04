@@ -164,7 +164,7 @@ class _AxeAttackGameState extends State<AxeAttackGame> with SingleTickerProvider
                             width: _catVideo!.value.size.width, height: _catVideo!.value.size.height,
                             child: VideoPlayer(_catVideo!),
                           )),
-                        )),
+                        ),
                         ),
                     ]),
                   );
@@ -233,7 +233,7 @@ class ArenaPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height * .48);
     for (var i = 0; i < 7; i++) {
       final r = size.width * (.16 + i * .095);
-      canvas.drawCircle(center, r, Paint()..style = PaintingStyle.stroke..strokeWidth = i == 3 ? 1.6 : .7..color = i == 3 ? const Color(0x44FFE500) : const Color(0x18FFFFFF));
+      canvas.drawCircle(center, r, Paint()..style = PaintingStyle.stroke..strokeWidth = (i == 3 ? 1.6 : .7)..color = (i == 3 ? const Color(0x44FFE500) : const Color(0x18FFFFFF)));
     }
     final glow = Paint()..shader = RadialGradient(colors: [const Color(0x44FFE500), Colors.transparent]).createShader(Rect.fromCircle(center: center, radius: size.width * .53));
     canvas.drawCircle(center, size.width * .53, glow);
