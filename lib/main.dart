@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -140,7 +142,7 @@ class _AxeAttackGameState extends State<AxeAttackGame> with SingleTickerProvider
                   child: Row(children: [
                     _stat('SCORE', '$_score'), const Spacer(),
                     _stat('COMBO', 'x$_combo'), const Spacer(),
-                    _stat('LIVES', '♥ ' * _lives),
+                    _stat('LIVES', List.filled(_lives, '♥').join(' ')),
                   ]),
                 ),
                 Expanded(child: LayoutBuilder(builder: (context, box) {
@@ -151,8 +153,11 @@ class _AxeAttackGameState extends State<AxeAttackGame> with SingleTickerProvider
                     child: Stack(children: [
                       Positioned.fill(child: CustomPaint(painter: TargetPainter(phase: phase, hit: _playingHit))),
                       if (_playingHit && _catVideo?.value.isInitialized == true)
-                        Align(alignment: Alignment.center, child: Container(
-                          width: size.shortestSide * .40, height: size.shortestSide * .40,
+                        Positioned(
+                          left: size.width / 2 + math.cos(_motion.value * math.pi * 2 - math.pi / 2) * size.width * .30 - size.shortestSide * .14,
+                          top: size.height * .48 + math.sin(_motion.value * math.pi * 2 - math.pi / 2) * size.width * .30 - size.shortestSide * .14,
+                          child: Container(
+                          width: size.shortestSide * .28, height: size.shortestSide * .28,
                           decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFE500), width: 4), boxShadow: const [BoxShadow(color: Color(0xAAFFE500), blurRadius: 35)]),
                           clipBehavior: Clip.antiAlias,
                           child: FittedBox(fit: BoxFit.cover, child: SizedBox(
@@ -160,6 +165,7 @@ class _AxeAttackGameState extends State<AxeAttackGame> with SingleTickerProvider
                             child: VideoPlayer(_catVideo!),
                           )),
                         )),
+                        ),
                     ]),
                   );
                 })),
@@ -250,8 +256,8 @@ class TargetPainter extends CustomPainter {
     final radius = size.width * .105;
     final ring = Rect.fromCircle(center: center, radius: size.width * .30);
     canvas.drawCircle(center, size.width * .30, Paint()..style = PaintingStyle.stroke..strokeWidth = 18..color = const Color(0x16FFFFFF));
-    canvas.drawArc(ring, -math.pi / 2, math.pi * .4, false, Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeWidth = 18..color = const Color(0xFFFFE500));
-    canvas.drawArc(ring, math.pi * .1, math.pi * .4, false, Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeWidth = 18..color = const Color(0xFF343945));
+    canvas.drawArc(ring, math.pi / 2 - .55, 1.1, false, Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeWidth = 18..color = const Color(0xFFFFE500));
+    canvas.drawArc(ring, -math.pi / 2, math.pi * .4, false, Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeWidth = 18..color = const Color(0xFF343945));
     final angle = phase * math.pi * 2 - math.pi / 2;
     final target = center + Offset(math.cos(angle), math.sin(angle)) * (size.width * .30);
     canvas.drawCircle(target, radius * 1.35, Paint()..color = const Color(0x44FF3C45)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18));
