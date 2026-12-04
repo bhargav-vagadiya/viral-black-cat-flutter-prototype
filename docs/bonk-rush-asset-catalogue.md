@@ -59,3 +59,8 @@ The Android Filament platform view loads `bonk_rush_arena.gltf` from APK assets.
 - Device profiling for sustained frame rate, memory and video/render synchronization.
 
 These are remaining tasks, not claims that the current game already contains those systems.
+
+
+## Hit feedback effects
+
+Successful hits now trigger a short procedural impact burst in Flutter: an expanding electric-yellow shock ring, an inner orange ring, radial sparks and a brief white flash. The arena background receives a short decaying camera shake, and the player receives Android haptic feedback. These effects use runtime drawing and do not add external image/audio assets. The original bonking-cat MP4 remains unchanged and is still reserved for the failure result screen until its exact impact frame and playback timing are measured.
