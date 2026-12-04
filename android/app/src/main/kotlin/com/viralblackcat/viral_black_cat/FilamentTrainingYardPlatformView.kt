@@ -78,10 +78,14 @@ internal class FilamentTrainingYardPlatformView(
         // detach listener. Do not destroy it here as well (that would double-release it).
         onDisposed(this)
     }
+
     companion object {
         init {
-            // Filament's JNI libraries must be loaded before ModelViewer creates its Engine.
+            // Each Filament module has its own JNI library initializer. Loading only
+            // Filament.init() leaves Manipulator's filament-utils JNI methods unbound.
             com.google.android.filament.Filament.init()
+            com.google.android.filament.gltfio.Gltfio.init()
+            com.google.android.filament.utils.Utils.init()
         }
     }
 }
