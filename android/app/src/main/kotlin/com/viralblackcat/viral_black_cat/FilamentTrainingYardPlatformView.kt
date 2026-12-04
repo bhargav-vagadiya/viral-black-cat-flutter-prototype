@@ -97,6 +97,16 @@ internal class FilamentTrainingYardPlatformView(
             "boss" to targetNames.takeLast(1)
         )
         val groupedTargets = targets.groupBy { it["type"] as? String ?: "normal" }
+        // Keep environment props out of the active combat lane until level layouts use them.
+        listOf("Arena_Crate", "Arena_Barrel").forEach { name ->
+            val entity = asset.getFirstEntityByName(name)
+            if (entity != 0 && transforms.hasComponent(entity)) {
+                val matrix = FloatArray(16)
+                Matrix.setIdentityM(matrix, 0)
+                Matrix.scaleM(matrix, 0, 0.0001f, 0.0001f, 0.0001f)
+                transforms.setTransform(transforms.getInstance(entity), matrix)
+            }
+        }
         for ((type, names) in grouped) {
             val entries = groupedTargets[type].orEmpty()
             names.forEachIndexed { index, name ->
