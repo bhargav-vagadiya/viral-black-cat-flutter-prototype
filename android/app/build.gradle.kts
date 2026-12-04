@@ -35,8 +35,7 @@ android {
             // copying or re-encoding them during CI.
             assets.srcDirs(
                 "src/main/assets",
-                "../../assets/videos",
-                "../../assets/models"
+                "../../assets/videos"
             )
         }
     }
@@ -57,9 +56,6 @@ kotlin {
 }
 
 dependencies {
-    implementation("com.google.android.filament:filament-android:1.81.0")
-    implementation("com.google.android.filament:gltfio-android:1.81.0")
-    implementation("com.google.android.filament:filament-utils-android:1.81.0")
 }
 
 flutter {
