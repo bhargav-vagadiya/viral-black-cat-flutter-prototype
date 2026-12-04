@@ -60,6 +60,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   int _bestCombo = 0;
   int _lives = 3;
   int _seconds = 60;
+  int _roundDuration = 60;
   int _elapsedMs = 0;
   bool _loading = true;
   bool _running = false;
@@ -89,7 +90,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _level = values[0] as int;
     _seed = values[1] as int;
     _levelConfig = LevelGenerator.generate(_level, _seed);
-    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _seconds = _roundDuration;
     _spawnWave();
     setState(() => _loading = false);
     _start();
@@ -141,6 +143,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   }
 
   void _start() {
+    _seconds = _roundDuration;
+    _elapsedMs = 0;
     _clock = Stopwatch()..start();
     _running = true;
     _paused = false;
@@ -149,7 +153,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _loop = Timer.periodic(const Duration(milliseconds: 40), (_) {
       if (!mounted || !_running || _paused || _finished) return;
       final elapsed = _clock?.elapsedMilliseconds ?? 0;
-      final remaining = _seconds - elapsed ~/ 1000;
+      final remaining = _roundDuration - elapsed ~/ 1000;
       if (remaining <= 0) {
         _finish(false, 'TIME UP', 'The targets escaped. Take another run.');
         return;
@@ -241,7 +245,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       x: math.cos(angle) * (.28 + _random.nextDouble() * .22),
       y: math.sin(angle) * (.22 + _random.nextDouble() * .12),
       phase: _random.nextDouble() * math.pi * 2,
-      decoy: _level >= 31 && _random.nextDouble() < .18,
+      decoy: false,
     ));
   }
 
@@ -282,7 +286,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _score = _bonks = _combo = _bestCombo = 0;
     _lives = 3;
     _elapsedMs = 0;
-    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _seconds = _roundDuration;
     _nextId = 0;
     _perfect = false;
     _spawnWave();
