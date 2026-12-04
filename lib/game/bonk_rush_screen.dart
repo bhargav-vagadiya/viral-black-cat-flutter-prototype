@@ -115,8 +115,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       GameStorage.campaignSeed(),
     ]);
     if (!mounted) return;
-    _level = values[0] as int;
-    _seed = values[1] as int;
+    _level = values[0];
+    _seed = values[1];
     _levelConfig = LevelGenerator.generate(_level, _seed);
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(30, 90).toInt();
     _seconds = _roundDuration;
