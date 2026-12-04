@@ -89,7 +89,7 @@ class _AxeAttackGameState extends State<AxeAttackGame> with SingleTickerProvider
     _catVideo = null;
     if (!mounted) return;
     setState(() { _playingHit = false; _round++; });
-    _motion.duration = Duration(milliseconds: (1900 - (_round * 35)).clamp(1050, 1900));
+    _motion.duration = Duration(milliseconds: (1900 - (_round * 35)).clamp(1050, 1900).toInt());
     _motion.repeat();
   }
 
