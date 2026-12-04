@@ -2,33 +2,34 @@
 
 All assets in this catalogue are original project-created assets. The two supplied cat videos are preserved unchanged; no paid asset packs or unapproved stock assets are used.
 
-## 3D environment
+## 3D environment and gameplay props
 
 ### `assets/models/bonk_rush_arena.gltf`
 
-- Format: glTF 2.0 JSON with an embedded base64 binary geometry buffer
-- Geometry buffer: 341,640 bytes
-- Materials: 7 PBR materials
-- Primitives: 7 material batches
+- Format: glTF 2.0 JSON with embedded base64 geometry buffers
 - Runtime: Android Filament 1.81.0 through `ModelViewer.loadModelGltf`
 - External files/network dependencies: none
+- Materials: 14 PBR materials across the arena and gameplay props
+- Scene roots: 7 independently named nodes
 
-Original art direction:
-- Obsidian charcoal concrete floor and gunmetal trim
-- Electric-yellow perimeter rails, inlays and safety markings
-- Orange training targets with yellow bullseye plates
-- Violet boss target
-- Red warning/decoy markers
-- Warm-white target highlights
+Arena composition:
+- Raised square charcoal concrete deck with gunmetal trim
+- Electric-yellow perimeter rails, floor inlays and safety markings
+- Central arena emblem and industrial rear pylons
+- Orange training-target pylons and a violet boss target
+- Red warning/decoy markers and warm-white highlights
 
-Environment composition:
-- Raised square training deck with a high-contrast perimeter
-- Inlaid floor lanes and a central arena emblem
-- Three prominent target pylons, including a larger boss target
-- Red warning posts on the side lanes
-- Rear industrial pylons and a suspended arena sign frame
+Gameplay nodes now included in the same scene:
+| Node | Intended gameplay role |
+|---|---|
+| `Target_Normal` | Standard target; default timing-window challenge |
+| `Target_Moving` | Moving target; position animation is driven by gameplay |
+| `Target_Decoy` | Red penalty target; must not be bonked |
+| `Target_Boss` | Larger boss target for multi-hit encounters |
+| `Arena_Crate` | Destructible/obstacle prop for later level layouts |
+| `Arena_Barrel` | Industrial obstacle and environment prop |
 
-The model is authored in metres, centred around the origin, and uses a single self-contained glTF scene. It is intentionally lightweight and uses primitive geometry rather than high-resolution texture maps.
+The target and prop meshes are separate glTF meshes and nodes, not baked into the arena floor. This is the asset structure required for later per-target transforms, visibility changes and hit reactions. The current Flutter gameplay has not yet been connected to these native Filament entities.
 
 ## Preserved source assets
 
@@ -38,21 +39,23 @@ The model is authored in metres, centred around the origin, and uses a single se
 
 ## Runtime integration
 
-The Android Filament platform view loads `bonk_rush_arena.gltf` directly from the APK assets. The embedded glTF buffer is decoded locally; it does not require a network fetch.
+The Android Filament platform view loads `bonk_rush_arena.gltf` from APK assets. The arena and gameplay-prop geometry are embedded in two local data-URI buffers; the Android resource callback decodes those buffers locally, without network access.
 
 ## Asset production rules
 
 1. Create original assets and commit their source/artifact to this repository.
 2. Preserve both user-provided cat videos byte-for-byte.
 3. Prefer low-poly geometry, material batching, small embedded buffers and no runtime network dependencies.
-4. Keep the portrait Android layout and the electric-yellow / charcoal / orange visual identity.
+4. Keep the portrait Android layout and electric-yellow / charcoal / orange visual identity.
 5. Record each asset's format, dimensions/geometry scale, dependencies and integration status here.
+6. Keep gameplay targets as independent named nodes so runtime code can animate and hide them separately.
 
-## Next asset batches
+## Remaining production work
 
-- Independently addressable target meshes (normal, moving, decoy and boss) for runtime animation and destruction.
+- Native Filament entity lookup, target transforms and hit-state animation wired to Flutter gameplay.
 - Axe impact / hit flash, sparks, flame burst, debris and shockwave effects.
-- Original HUD icons, booster icons, campaign level art and result-screen treatments.
+- Original HUD and booster icons, campaign level art and result-screen treatments.
 - Arena variants for later campaign worlds.
+- Device profiling for sustained frame rate, memory and video/render synchronization.
 
-These are production tasks, not claims that the current arena file already contains those systems.
+These are remaining tasks, not claims that the current game already contains those systems.
