@@ -5,6 +5,10 @@ import android.util.Base64
 import android.view.Choreographer
 import android.view.SurfaceView
 import android.opengl.Matrix
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import com.google.android.filament.utils.ModelViewer
@@ -27,6 +31,8 @@ internal class FilamentTrainingYardPlatformView(
     private var disposed = false
     private var lifecyclePaused = false
     private var modelFitted = false
+    private val soundHandler = Handler(Looper.getMainLooper())
+    private var toneGenerator: ToneGenerator? = null
     private val targetNames = listOf(
         "Target_Normal", "Target_Normal_1", "Target_Normal_2", "Target_Normal_3", "Target_Normal_4", "Target_Normal_5",
         "Target_Moving", "Target_Moving_1", "Target_Moving_2",
@@ -70,6 +76,10 @@ internal class FilamentTrainingYardPlatformView(
                     syncTargets(targets)
                     result.success(null)
                 }
+                "playImpactSound" -> {
+                    playImpactSound()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -84,6 +94,21 @@ internal class FilamentTrainingYardPlatformView(
         }
         modelViewer.view.antiAliasing = com.google.android.filament.View.AntiAliasing.FXAA
         Choreographer.getInstance().postFrameCallback(frameCallback)
+    }
+
+    private fun playImpactSound() {
+        if (disposed) return
+        try {
+            if (toneGenerator == null) {
+                toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 72)
+            }
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 90)
+            soundHandler.postDelayed({
+                if (!disposed) toneGenerator?.stopTone()
+            }, 110)
+        } catch (_: RuntimeException) {
+            // Audio is non-critical; gameplay must continue if the device denies it.
+        }
     }
 
     private fun syncTargets(targets: List<Map<String, Any>>) {
@@ -150,6 +175,9 @@ internal class FilamentTrainingYardPlatformView(
         disposed = true
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         channel.setMethodCallHandler(null)
+        soundHandler.removeCallbacksAndMessages(null)
+        toneGenerator?.release()
+        toneGenerator = null
         // ModelViewer owns its Filament engine and releases it from its SurfaceView
         // detach listener. Do not destroy it here as well (that would double-release it).
         onDisposed(this)
