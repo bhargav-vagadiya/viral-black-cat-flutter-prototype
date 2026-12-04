@@ -76,6 +76,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   double _impactY = 0;
   int _hitVideoUntilMs = -10000;
   int _hitVideoSequence = 0;
+  int _missAtMs = -10000;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -256,6 +257,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
 
     if (!_impactWindow) {
       HapticFeedback.heavyImpact();
+      _arenaChannel?.invokeMethod<void>('playFeedbackSound', <String, Object>{'kind': 'miss'});
+      _missAtMs = _elapsedMs;
       setState(() {
         _combo = 0;
         _lives--;
@@ -267,6 +270,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
 
     if (target.decoy) {
       HapticFeedback.heavyImpact();
+      _arenaChannel?.invokeMethod<void>('playFeedbackSound', <String, Object>{'kind': 'decoy'});
+      _missAtMs = _elapsedMs;
       setState(() {
         _score = math.max(0, _score - 100);
         _combo = 0;
@@ -383,6 +388,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _hitLockedUntilMs = 0;
     _impactAtMs = -10000;
     _hitVideoUntilMs = -10000;
+    _missAtMs = -10000;
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
@@ -837,7 +843,7 @@ class _ImpactBurstPainter extends CustomPainter {
     final spark = Paint()
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 3;
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < 20; i++) {
       final angle = i * math.pi * 2 / 16;
       final distance = 15 + progress * (42 + (i % 4) * 9);
       final start = center +
@@ -849,7 +855,43 @@ class _ImpactBurstPainter extends CustomPainter {
               : const Color(0xFFFF6B19))
           .withValues(alpha: fade);
       canvas.drawLine(start, end, spark);
+      final shardCenter = center +
+          Offset(math.cos(angle) * (24 + progress * 88),
+              math.sin(angle) * (24 + progress * 88));
+      final shard = Path()
+        ..moveTo(shardCenter.dx, shardCenter.dy)
+        ..lineTo(shardCenter.dx + math.cos(angle + .35) * (5 * fade + 1),
+            shardCenter.dy + math.sin(angle + .35) * (5 * fade + 1))
+        ..lineTo(shardCenter.dx + math.cos(angle - .25) * (2 * fade + 1),
+            shardCenter.dy + math.sin(angle - .25) * (2 * fade + 1))
+        ..close();
+      canvas.drawPath(shard, Paint()
+        ..color = (i % 3 == 0
+                ? const Color(0xFFFF8A00)
+                : const Color(0xFFFFE500))
+            .withValues(alpha: fade));
     }
+    final flamePaint = Paint()..style = PaintingStyle.fill;
+    for (var i = 0; i < 5; i++) {
+      final dx = (i - 2) * (8 + progress * 4);
+      final height = (18 + (i % 3) * 8) * (1 - progress * .7);
+      final flame = Path()
+        ..moveTo(center.dx + dx - 4 * fade, center.dy + 8)
+        ..quadraticBezierTo(center.dx + dx - 10, center.dy - height * .35,
+            center.dx + dx, center.dy - height)
+        ..quadraticBezierTo(center.dx + dx + 10, center.dy - height * .35,
+            center.dx + dx + 4 * fade, center.dy + 8)
+        ..close();
+      flamePaint.color = (i.isEven
+              ? const Color(0xFFFF6B19)
+              : const Color(0xFFFFE500))
+          .withValues(alpha: fade * .72);
+      canvas.drawPath(flame, flamePaint);
+    }
+    canvas.drawCircle(
+        center.translate(0, -progress * 20),
+        10 + progress * 34,
+        Paint()..color = const Color(0xFF777777).withValues(alpha: fade * .12));
     final flash = Paint()
       ..color = Colors.white.withValues(alpha: (1 - progress * 5).clamp(0.0, .8).toDouble());
     canvas.drawCircle(center, 8 * (1 - progress * .65), flash);
