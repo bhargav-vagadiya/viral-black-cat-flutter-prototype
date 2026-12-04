@@ -1,6 +1,7 @@
 package com.viralblackcat.viral_black_cat
 
 import android.content.Context
+import android.util.Base64
 import android.view.Choreographer
 import android.view.SurfaceView
 import com.google.android.filament.utils.ModelViewer
@@ -36,14 +37,21 @@ internal class FilamentTrainingYardPlatformView(
     }
 
     init {
-        val bytes = context.assets.open("training_yard.glb").use { it.readBytes() }
+        val bytes = context.assets.open("bonk_rush_arena.gltf").use { it.readBytes() }
         val modelBuffer = ByteBuffer.allocateDirect(bytes.size)
             .order(ByteOrder.nativeOrder())
             .apply {
                 put(bytes)
                 rewind()
             }
-        modelViewer.loadModelGlb(modelBuffer)
+        modelViewer.loadModelGltf(modelBuffer) { uri ->
+            // Self-contained glTF: decode its embedded base64 vertex/index buffer.
+            if (uri.startsWith("data:") && uri.contains(",")) {
+                ByteBuffer.wrap(Base64.decode(uri.substringAfter(","), Base64.DEFAULT))
+            } else {
+                null
+            }
+        }
         surfaceView.setOnTouchListener { _, event ->
             modelViewer.onTouchEvent(event)
             true
