@@ -39,6 +39,9 @@ class _ArenaTarget {
   final bool boss;
   final bool moving;
   int hp;
+  int hitUntilMs = 0;
+  double? hitX;
+  double? hitY;
 
   String get nativeType => boss ? 'boss' : decoy ? 'decoy' : moving ? 'moving' : 'normal';
 }
@@ -67,6 +70,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   int _seconds = 60;
   int _roundDuration = 60;
   int _elapsedMs = 0;
+  int _hitLockedUntilMs = 0;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -173,11 +177,13 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   }
 
   double _targetX(_ArenaTarget target) {
+    if (target.hitUntilMs > _elapsedMs && target.hitX != null) return target.hitX!;
     final amplitude = target.moving ? .19 : .055;
     return target.x + math.sin(_elapsedMs / (target.moving ? 520 : 900) + target.phase) * amplitude;
   }
 
   double _targetY(_ArenaTarget target) {
+    if (target.hitUntilMs > _elapsedMs && target.hitY != null) return target.hitY!;
     final amplitude = target.moving ? .10 : .035;
     return target.y + math.cos(_elapsedMs / (target.moving ? 650 : 1100) + target.phase) * amplitude;
   }
@@ -196,9 +202,15 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       'x': _targetX(target) * .82,
       'y': _targetY(target) * .72,
       'z': .18,
-      'scale': target.boss ? .52 : .34,
+      'scale': (target.boss ? .52 : .34) * _hitScale(target),
     }).toList(growable: false);
     channel.invokeMethod<void>('syncTargets', <String, Object>{'targets': snapshot});
+  }
+
+  double _hitScale(_ArenaTarget target) {
+    if (target.hitUntilMs <= _elapsedMs) return 1;
+    final progress = 1 - (target.hitUntilMs - _elapsedMs) / 220;
+    return 1 + math.sin(progress * math.pi) * .72;
   }
 
   void _select(_ArenaTarget target) {
@@ -211,7 +223,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   }
 
   void _bonk() {
-    if (!_running || _paused || _finished) return;
+    if (!_running || _paused || _finished || _elapsedMs < _hitLockedUntilMs) return;
     final targetIndex = _targets.indexWhere((t) => t.id == _selectedId);
     if (targetIndex < 0) return;
     final target = _targets[targetIndex];
@@ -237,12 +249,12 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       return;
     }
 
+    target.hitX = _targetX(target);
+    target.hitY = _targetY(target);
+    target.hitUntilMs = _elapsedMs + 220;
+    _hitLockedUntilMs = _elapsedMs + 260;
     target.hp--;
     final bossStillStanding = target.boss && target.hp > 0;
-    if (!bossStillStanding) {
-      _targets.removeAt(targetIndex);
-      _spawnReplacement();
-    }
     _bonks++;
     _combo++;
     _bestCombo = math.max(_bestCombo, _combo);
@@ -257,12 +269,28 @@ class _BonkRushScreenState extends State<BonkRushScreen>
           : perfect
               ? 'PERFECT BONK  +$points'
               : 'NICE BONK  +$points';
-      if (_targets.isEmpty) _spawnWave();
-      if (_targets.where((t) => !t.decoy).isNotEmpty) {
-        _selectedId = _targets.firstWhere((t) => !t.decoy).id;
+      if (_targets.where((t) => !t.decoy && t.id != target.id).isNotEmpty) {
+        _selectedId = _targets.firstWhere((t) => !t.decoy && t.id != target.id).id;
       }
     });
     _syncNativeTargets();
+    Future<void>.delayed(const Duration(milliseconds: 230), () {
+      if (!mounted || _finished) return;
+      final index = _targets.indexWhere((item) => item.id == target.id);
+      if (index < 0) return;
+      setState(() {
+        if (!bossStillStanding) {
+          _targets.removeAt(index);
+          _spawnReplacement();
+        } else {
+          target.hitUntilMs = 0;
+          target.hitX = null;
+          target.hitY = null;
+        }
+        if (_targets.where((item) => !item.decoy).isEmpty) _spawnWave();
+      });
+      _syncNativeTargets();
+    });
     if (_bonks >= 10 + (_level ~/ 3)) {
       _finish(true, 'YARD CLEARED!', 'You smashed the target quota.');
     }
@@ -316,6 +344,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _score = _bonks = _combo = _bestCombo = 0;
     _lives = 3;
     _elapsedMs = 0;
+    _hitLockedUntilMs = 0;
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
