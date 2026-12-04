@@ -74,6 +74,8 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   int _impactAtMs = -10000;
   double _impactX = 0;
   double _impactY = 0;
+  int _hitVideoUntilMs = -10000;
+  int _hitVideoSequence = 0;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -265,6 +267,9 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     }
 
     HapticFeedback.mediumImpact();
+    _arenaChannel?.invokeMethod<void>('playImpactSound');
+    _hitVideoUntilMs = _elapsedMs + 1050;
+    _hitVideoSequence++;
     _impactX = _targetX(target);
     _impactY = _targetY(target);
     _impactAtMs = _elapsedMs;
@@ -311,7 +316,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       });
       _syncNativeTargets();
     });
-    if (_bonks >= 10 + (_level ~/ 3)) {
+    if (_bonks >= _levelConfig!.requiredBonks) {
       _finish(true, 'YARD CLEARED!', 'You smashed the target quota.');
     }
   }
@@ -366,6 +371,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _elapsedMs = 0;
     _hitLockedUntilMs = 0;
     _impactAtMs = -10000;
+    _hitVideoUntilMs = -10000;
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
@@ -486,6 +492,24 @@ class _BonkRushScreenState extends State<BonkRushScreen>
                   ),
                 ),
               ),
+              if (_elapsedMs < _hitVideoUntilMs)
+                Positioned(
+                  left: (constraints.maxWidth * (.5 + _impactX * .68) - 48)
+                      .clamp(0.0, constraints.maxWidth - 96),
+                  top: (constraints.maxHeight * (.5 - _impactY * .82) - 66)
+                      .clamp(0.0, constraints.maxHeight - 132),
+                  child: IgnorePointer(
+                    child: SizedBox(
+                      key: ValueKey('hit-video-$_hitVideoSequence'),
+                      width: 96,
+                      height: 132,
+                      child: ChromaCatVideo(
+                        video: 'bonking_cat.mp4',
+                        loop: false,
+                      ),
+                    ),
+                  ),
+                ),
               for (final target in _targets)
                 Positioned(
                   left: (constraints.maxWidth *
