@@ -229,6 +229,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     final target = _targets[targetIndex];
 
     if (!_impactWindow) {
+      HapticFeedback.heavyImpact();
       setState(() {
         _combo = 0;
         _lives--;
@@ -239,6 +240,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     }
 
     if (target.decoy) {
+      HapticFeedback.heavyImpact();
       setState(() {
         _score = math.max(0, _score - 100);
         _combo = 0;
@@ -249,6 +251,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
       return;
     }
 
+    HapticFeedback.mediumImpact();
     target.hitX = _targetX(target);
     target.hitY = _targetY(target);
     target.hitUntilMs = _elapsedMs + 220;
