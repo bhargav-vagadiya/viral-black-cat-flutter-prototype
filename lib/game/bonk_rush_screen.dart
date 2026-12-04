@@ -786,9 +786,9 @@ class _ImpactBurstPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (ageMs < 0 || ageMs > 420) return;
-    final progress = (ageMs / 420).clamp(0.0, 1.0);
+    final progress = (ageMs / 420).clamp(0.0, 1.0).toDouble();
     final center = Offset(x, y);
-    final fade = 1 - progress;
+    final fade = (1 - progress).toDouble();
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4 * fade + 1
@@ -816,7 +816,7 @@ class _ImpactBurstPainter extends CustomPainter {
       canvas.drawLine(start, end, spark);
     }
     final flash = Paint()
-      ..color = Colors.white.withValues(alpha: (1 - progress * 5).clamp(0.0, .8));
+      ..color = Colors.white.withValues(alpha: (1 - progress * 5).clamp(0.0, .8).toDouble());
     canvas.drawCircle(center, 8 * (1 - progress * .65), flash);
   }
 
