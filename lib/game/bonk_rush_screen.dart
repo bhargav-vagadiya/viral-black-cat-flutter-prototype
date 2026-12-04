@@ -71,6 +71,9 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   int _roundDuration = 60;
   int _elapsedMs = 0;
   int _hitLockedUntilMs = 0;
+  int _impactAtMs = -10000;
+  double _impactX = 0;
+  double _impactY = 0;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -252,8 +255,12 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     }
 
     HapticFeedback.mediumImpact();
-    target.hitX = _targetX(target);
-    target.hitY = _targetY(target);
+    _impactX = _targetX(target);
+    _impactY = _targetY(target);
+    _impactAtMs = _elapsedMs;
+    target.hitX = _impactX;
+
+    target.hitY = _impactY;
     target.hitUntilMs = _elapsedMs + 220;
     _hitLockedUntilMs = _elapsedMs + 260;
     target.hp--;
@@ -348,6 +355,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _lives = 3;
     _elapsedMs = 0;
     _hitLockedUntilMs = 0;
+    _impactAtMs = -10000;
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
@@ -454,6 +462,17 @@ class _BonkRushScreenState extends State<BonkRushScreen>
           builder: (context, constraints) => Stack(
             clipBehavior: Clip.none,
             children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _ImpactBurstPainter(
+                      x: constraints.maxWidth * (.5 + _impactX * .68),
+                      y: constraints.maxHeight * (.5 - _impactY * .82),
+                      ageMs: _elapsedMs - _impactAtMs,
+                    ),
+                  ),
+                ),
+              ),
               for (final target in _targets)
                 Positioned(
                   left: (constraints.maxWidth *
@@ -737,6 +756,62 @@ class _BonkRushScreenState extends State<BonkRushScreen>
           ],
         ),
       );
+}
+
+
+class _ImpactBurstPainter extends CustomPainter {
+  const _ImpactBurstPainter({
+    required this.x,
+    required this.y,
+    required this.ageMs,
+  });
+
+  final double x;
+  final double y;
+  final int ageMs;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (ageMs < 0 || ageMs > 420) return;
+    final progress = (ageMs / 420).clamp(0.0, 1.0);
+    final center = Offset(x, y);
+    final fade = 1 - progress;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4 * fade + 1
+      ..color = const Color(0xFFFFE500).withValues(alpha: fade);
+    canvas.drawCircle(center, 12 + progress * 76, ring);
+    final inner = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0xFFFF8A00).withValues(alpha: fade * .9);
+    canvas.drawCircle(center, 7 + progress * 42, inner);
+    final spark = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3;
+    for (var i = 0; i < 16; i++) {
+      final angle = i * math.pi * 2 / 16;
+      final distance = 15 + progress * (42 + (i % 4) * 9);
+      final start = center +
+          Offset(math.cos(angle) * distance, math.sin(angle) * distance);
+      final end = start +
+          Offset(math.cos(angle) * (8 * fade), math.sin(angle) * (8 * fade));
+      spark.color = (i.isEven
+              ? const Color(0xFFFFE500)
+              : const Color(0xFFFF6B19))
+          .withValues(alpha: fade);
+      canvas.drawLine(start, end, spark);
+    }
+    final flash = Paint()
+      ..color = Colors.white.withValues(alpha: (1 - progress * 5).clamp(0.0, .8));
+    canvas.drawCircle(center, 8 * (1 - progress * .65), flash);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ImpactBurstPainter oldDelegate) =>
+      oldDelegate.ageMs != ageMs ||
+      oldDelegate.x != x ||
+      oldDelegate.y != y;
 }
 
 class _FallbackArena extends StatelessWidget {
