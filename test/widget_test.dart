@@ -1,20 +1,25 @@
 import 'dart:ui' show Size;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viral_black_cat_flutter_prototype/app.dart';
 
 void main() {
-  testWidgets('ported game opens on its main menu', (tester) async {
+  testWidgets('BONK RUSH opens with the combat HUD', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
 
     await tester.pumpWidget(const ViralBlackCatPrototypeApp());
+    await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('VIRAL BLACK CAT'), findsOneWidget);
-    expect(find.text('TIMING BONK'), findsOneWidget);
-    expect(find.text('PLAY'), findsOneWidget);
-    expect(find.text('TIMING CALIBRATION'), findsOneWidget);
+    expect(find.text('BONK RUSH'), findsOneWidget);
+    expect(find.text('BONK'), findsOneWidget);
+    expect(find.text('TIME'), findsOneWidget);
+    expect(find.text('SCORE'), findsOneWidget);
+    expect(find.text('COMBO'), findsOneWidget);
 
     debugDefaultTargetPlatformOverride = null;
     tester.view.resetPhysicalSize();
