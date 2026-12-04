@@ -20,7 +20,7 @@ class MainActivity : FlutterActivity() {
         flutterEngine.platformViewsController.registry.registerViewFactory(
             "viral_black_cat/chroma_video", chromaViewFactory!!
         )
-        trainingYardFactory = TrainingYardViewFactory()
+        trainingYardFactory = TrainingYardViewFactory(flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory(
             "bonk_rush/training_yard", trainingYardFactory!!
         )
@@ -39,11 +39,17 @@ class MainActivity : FlutterActivity() {
     }
 }
 
-private class TrainingYardViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+private class TrainingYardViewFactory(
+    private val engine: FlutterEngine
+) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     private val activeViews = mutableSetOf<FilamentTrainingYardPlatformView>()
 
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-        return FilamentTrainingYardPlatformView(context) { activeViews.remove(it) }
+        val channel = MethodChannel(
+            engine.dartExecutor.binaryMessenger,
+            "bonk_rush/training_yard/$viewId"
+        )
+        return FilamentTrainingYardPlatformView(context, channel) { activeViews.remove(it) }
             .also { activeViews.add(it) }
     }
 
