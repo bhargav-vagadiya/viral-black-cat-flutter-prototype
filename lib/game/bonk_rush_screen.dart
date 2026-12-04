@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../video/chroma_cat_video.dart';
 import 'logic/game_storage.dart';
@@ -42,7 +43,6 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     with WidgetsBindingObserver {
   static const yellow = Color(0xFFFFE500);
   static const dark = Color(0xFF101014);
-  static const orange = Color(0xFFFF7A18);
 
   final _random = math.Random(77);
   final _targets = <_ArenaTarget>[];
@@ -61,7 +61,6 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   int _lives = 3;
   int _seconds = 60;
   int _elapsedMs = 0;
-  int _flash = 0;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -90,7 +89,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _level = values[0] as int;
     _seed = values[1] as int;
     _levelConfig = LevelGenerator.generate(_level, _seed);
-    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75);
+    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _spawnWave();
     setState(() => _loading = false);
     _start();
@@ -219,7 +218,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     setState(() {
       _score += points;
       _perfect = perfect;
-      _flash++;
+      
       _feedback = bossStillStanding
           ? 'BOSS DAMAGED  •  ${target.hp} LEFT'
           : perfect
@@ -283,7 +282,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _score = _bonks = _combo = _bestCombo = 0;
     _lives = 3;
     _elapsedMs = 0;
-    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75);
+    _seconds = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _nextId = 0;
     _perfect = false;
     _spawnWave();
@@ -623,7 +622,20 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.bolt, color: yellow, size: 42),
+            if (_finished)
+              SizedBox(
+                width: 116,
+                height: 150,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: ChromaCatVideo(
+                    video: _won ? 'clapping_cat.mp4' : 'bonking_cat.mp4',
+                    loop: false,
+                  ),
+                ),
+              )
+            else
+              const Icon(Icons.bolt, color: yellow, size: 42),
             const SizedBox(height: 8),
             Text(title,
                 textAlign: TextAlign.center,
