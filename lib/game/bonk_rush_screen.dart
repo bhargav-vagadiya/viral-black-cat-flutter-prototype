@@ -76,7 +76,6 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   double _impactY = 0;
   int _hitVideoUntilMs = -10000;
   int _hitVideoSequence = 0;
-  int _missAtMs = -10000;
   bool _loading = true;
   bool _running = false;
   bool _paused = false;
@@ -119,7 +118,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _level = values[0] as int;
     _seed = values[1] as int;
     _levelConfig = LevelGenerator.generate(_level, _seed);
-    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(30, 90).toInt();
     _seconds = _roundDuration;
     _spawnWave();
     setState(() => _loading = false);
@@ -256,9 +255,9 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     final target = _targets[targetIndex];
 
     if (!_impactWindow) {
+      _hitLockedUntilMs = _elapsedMs + 350;
       HapticFeedback.heavyImpact();
       _arenaChannel?.invokeMethod<void>('playFeedbackSound', <String, Object>{'kind': 'miss'});
-      _missAtMs = _elapsedMs;
       setState(() {
         _combo = 0;
         _lives--;
@@ -269,6 +268,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     }
 
     if (target.decoy) {
+      _hitLockedUntilMs = _elapsedMs + 350;
       HapticFeedback.heavyImpact();
       _arenaChannel?.invokeMethod<void>('playFeedbackSound', <String, Object>{'kind': 'decoy'});
       _missAtMs = _elapsedMs;
@@ -388,7 +388,6 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _hitLockedUntilMs = 0;
     _impactAtMs = -10000;
     _hitVideoUntilMs = -10000;
-    _missAtMs = -10000;
     _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
