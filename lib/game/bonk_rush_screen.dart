@@ -83,6 +83,16 @@ class _BonkRushScreenState extends State<BonkRushScreen>
   String _feedback = 'TAP A TARGET';
   String _resultMessage = '';
 
+  Offset get _cameraShake {
+    final age = _elapsedMs - _impactAtMs;
+    if (age < 0 || age > 220) return Offset.zero;
+    final strength = (1 - age / 220) * 5.5;
+    return Offset(
+      math.sin(age * .19) * strength,
+      math.cos(age * .23) * strength * .7,
+    );
+  }
+
   double get _beat => (_elapsedMs % 1400) / 1400.0;
   bool get _impactWindow => _beat >= .72 && _beat <= .91;
 
@@ -385,10 +395,13 @@ class _BonkRushScreenState extends State<BonkRushScreen>
         fit: StackFit.expand,
         children: [
           if (defaultTargetPlatform == TargetPlatform.android)
-            AndroidView(
-              viewType: 'bonk_rush/training_yard',
-              creationParamsCodec: const StandardMessageCodec(),
-              onPlatformViewCreated: _onArenaCreated,
+            Transform.translate(
+              offset: _cameraShake,
+              child: AndroidView(
+                viewType: 'bonk_rush/training_yard',
+                creationParamsCodec: const StandardMessageCodec(),
+                onPlatformViewCreated: _onArenaCreated,
+              ),
             )
           else
             const _FallbackArena(),
