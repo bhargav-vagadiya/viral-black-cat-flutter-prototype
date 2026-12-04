@@ -64,3 +64,12 @@ These are remaining tasks, not claims that the current game already contains tho
 ## Hit feedback effects
 
 Successful hits now trigger a short procedural impact burst in Flutter: an expanding electric-yellow shock ring, an inner orange ring, radial sparks and a brief white flash. The arena background receives a short decaying camera shake, and the player receives Android haptic feedback. These effects use runtime drawing and do not add external image/audio assets. The original bonking-cat MP4 remains unchanged and is still reserved for the failure result screen until its exact impact frame and playback timing are measured.
+
+## Phase 1 combat implementation
+
+- Generated level spawn positions now drive the live combat layout instead of a generic circular formation.
+- Difficulty configuration drives target movement speed, reaction-window width and the required bonk quota.
+- Successful hits trigger the supplied original `bonking_cat.mp4` as a short chroma-key overlay at the struck target, without modifying the source video.
+- Successful hits also request a short native Android impact tone through the arena MethodChannel. The ToneGenerator is released with the platform view; audio failure is non-fatal.
+- Bosses retain their multi-hit behaviour, and the campaign win condition uses the generated level's required bonk quota.
+- The impact overlay currently starts at hit time; exact synchronization to the axe contact frame remains subject to measuring the source clip's frame timing and is not claimed as frame-accurate.
