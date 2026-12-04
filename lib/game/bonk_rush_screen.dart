@@ -387,7 +387,7 @@ class _BonkRushScreenState extends State<BonkRushScreen>
     _hitLockedUntilMs = 0;
     _impactAtMs = -10000;
     _hitVideoUntilMs = -10000;
-    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(35, 75).toInt();
+    _roundDuration = _levelConfig!.durationSeconds.ceil().clamp(30, 90).toInt();
     _seconds = _roundDuration;
     _nextId = 0;
     _perfect = false;
